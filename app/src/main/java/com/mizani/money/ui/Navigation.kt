@@ -943,7 +943,7 @@ private fun AddActionChooserContent(
             icon = Icons.Rounded.ContentPaste,
             iconTint = MaterialTheme.colorScheme.primary,
             title = "Import a message",
-            supportingText = "Review an MTN or Airtel confirmation",
+            supportingText = "Review a mobile-money confirmation",
             onClick = onImport,
         )
     }

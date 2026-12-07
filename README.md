@@ -18,7 +18,7 @@
 
 Mizani is an offline-first Android budgeting app. It needs no account: your ledger stays on your device, and core tracking works without a connection. The project now has a Kotlin Multiplatform shared foundation and an early native iOS preview; the iOS client is not yet ready for financial use or App Store distribution.
 
-The repository also includes an Angular promotional site and a browser-only report workspace in [`website/`](website/README.md). The workspace opens Mizani's unencrypted transaction CSV in the current tab and provides charts, rule-based questions, and downloadable or printable reports. Supported desktop Chrome browsers with a ready on-device model can optionally generate a note from the summary totals. The workspace does not upload or save ledger data.
+The repository also includes an Angular promotional site and report workspace in [`website/`](website/README.md). A CSV opened from a file is processed in the current browser tab. Users may also start an optional QR-paired transfer from the Android app; the app sends a minimized transaction CSV as end-to-end encrypted chunks through a temporary relay, and the browser decrypts it in tab memory. The relay cannot read transaction details. Supported desktop Chrome browsers with a ready on-device model can optionally generate a note from aggregate report totals; there is no remote AI connection.
 
 ## What you can do
 
@@ -216,7 +216,7 @@ Mizani has an Android app module, a Kotlin Multiplatform library, a native iOS p
 | <code>:app</code> | Complete Android application: Compose UI, encrypted Room storage, repositories, analytics and platform services. |
 | <code>:shared</code> | Platform-independent money types and decimal parsing, featured country/currency defaults, finance enums, ledger validation, balances, search, and analytics rules consumed by Android and iOS. |
 | <code>iosApp/</code> | Native SwiftUI development preview, with local storage in <code>MizaniCore</code> and shared rules from <code>MizaniShared</code>. |
-| <code>website/</code> | Angular promotional site and local-only CSV analysis page. No backend, account, cloud sync, or provider API-key integration. |
+| <code>website/</code> | Angular promotional site and CSV analysis page with a temporary encrypted QR-transfer relay; no account, ledger sync, or provider API-key integration. |
 | <code>scripts/ios/</code> | Xcode build helper for locating the local JDK and compiling the shared framework. |
 
 Android packages within <code>:app</code> remain separated by responsibility:
@@ -234,9 +234,11 @@ Android packages within <code>:app</code> remain separated by responsibility:
 
 The Angular site lives in [`website/`](website/README.md) and is independent of the Android Gradle
 build. Its report dashboard reads the transaction CSV export in the browser, computes descriptive
-summaries locally, and provides a deterministic question helper. It does not accept Excel workbooks
-or encrypted backups, store a ledger, use accounts, send data to a backend, or connect AI providers.
-The app's CSV export is not encrypted; the dashboard explains this before opening a file.
+summaries locally, and provides a deterministic question helper. Users may optionally pair the
+Android app with the open report tab; a Vercel/Upstash relay holds only end-to-end encrypted export
+chunks temporarily. The site does not accept Excel workbooks or encrypted backups, store a ledger,
+use accounts, sync, or connect AI providers. The app's CSV export is not encrypted; the dashboard
+explains this before opening a file.
 
 To preview the site, run `npm install` and `npm start` from `website/`. For hosting requirements and
 the website-specific data boundary, see [`website/README.md`](website/README.md); the site's Terms

@@ -119,6 +119,11 @@ Software Development Kit Terms of Service](https://developer.android.com/guide/p
 and its generated dependency entry is available from **Settings > About & privacy >
 Open-source licenses**.
 
+The optional website QR transfer uses Google Play Services Code Scanner
+(`com.google.android.gms:play-services-code-scanner:16.1.0`). It opens Google's delegated scanner
+UI and does not add the Android `CAMERA` permission. Review its resolved dependency entry in the
+generated release-variant license list before distribution.
+
 ## Kotlin/Native runtime (iOS)
 
 The iOS framework built from `:shared` includes the Kotlin/Native runtime and Kotlin standard
@@ -131,10 +136,40 @@ Android KMP Gradle plugins are build-time tools and are not bundled in the iOS a
 
 The Angular website's direct dependencies are declared in `website/package.json`. They include
 Angular framework and CLI packages (MIT), RxJS (Apache-2.0), TypeScript (Apache-2.0), Zone.js
-(MIT), and tslib (0BSD). See the upstream [Angular license](https://github.com/angular/angular/blob/main/LICENSE),
+(MIT), tslib (0BSD), and `qrcode` (MIT). See the upstream [Angular license](https://github.com/angular/angular/blob/main/LICENSE),
 [RxJS license](https://github.com/ReactiveX/rxjs/blob/master/LICENSE.txt),
 [TypeScript license](https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt),
 [Zone.js license](https://github.com/angular/angular/blob/main/packages/zone.js/LICENSE), and
 [tslib license](https://github.com/microsoft/tslib/blob/main/LICENSE.txt). The website does not
-load third-party fonts, images, scripts, or analytics at runtime. Review the resolved npm dependency
-graph and include any required transitive notices before publishing a built website.
+load third-party fonts, images, analytics, or remote scripts at runtime. The `qrcode` package
+generates the pairing QR locally in the browser. Review the resolved npm dependency graph and
+include any required transitive notices before publishing a built website.
+
+### `qrcode` (website)
+
+The website uses `qrcode` 1.5.4 to render the one-time pairing QR code in the browser. It is
+distributed under the MIT License.
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2012 Ryan Day
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

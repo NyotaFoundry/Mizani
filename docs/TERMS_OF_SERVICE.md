@@ -1,7 +1,7 @@
 # Mizani Terms of Service
 
-**Version:** 2026-11-19-1
-**Effective:** 19 November 2026
+**Version:** 2026-12-07-1
+**Effective:** 7 December 2026
 **Provider:** Nyota Foundry
 **Address:** Kampala, Uganda
 **Contact:** paul.ochieng.dev@gmail.com
@@ -24,7 +24,7 @@ The app does not provide financial, investment, legal, accounting, or tax advice
 
 ## 4. Your information and device
 
-Mizani does not keep an online copy of your financial records. They are encrypted and stored on your device. You are responsible for securing the device and keeping exports and backups safe. The [Privacy Notice](PRIVACY_NOTICE.md) explains optional exchange-rate and update checks.
+Mizani does not require an account or provide cloud sync. Your ledger is encrypted and stored on your device. If you choose the secure website transfer, the app sends a minimized transaction export encrypted for the paired browser through a temporary relay; the website report opens in that browser tab. You are responsible for securing your device and keeping exports and backups safe. The [Privacy Notice](PRIVACY_NOTICE.md) explains this optional transfer and other network requests.
 
 Mizani uses Android's secure-window setting to block ordinary screenshots, screen recordings, and capture on non-secure displays. This platform control cannot stop a camera or a compromised device, and its behavior depends on Android and the device maker.
 
@@ -45,6 +45,8 @@ You are responsible for the accuracy and lawful use of information you enter, fo
 ## 7. Exports and backups
 
 A CSV export and an Excel workbook are human-readable and are not encrypted. The CSV contains transaction-ledger records; the workbook and encrypted backup also contain manual investment snapshots. Files you save outside Mizani may be copied, backed up, or processed by the destination service under its own terms. The app cannot remove copies outside its private storage. A Mizani backup is encrypted with the passphrase you choose; if you lose that passphrase, the backup cannot be restored.
+
+If you choose **Send to website for analysis**, Mizani creates a temporary CSV containing only transaction dates, types, amounts, currencies, fees and category names. It excludes wallet names, payees, notes, income sources, transaction IDs, provider references, schedules, investments and backups. The app requires your PIN and a separate confirmation before sending. The paired browser decrypts the data in its current tab; the relay stores ciphertext for up to ten minutes and cannot read it. The browser report is held in memory and can be cleared or closed. This is a one-time transfer, not account sync. The website's hosting and relay providers may process technical metadata and may retain backup data beyond the relay expiry; see the website Privacy Notice.
 
 Automatic device backup is disabled. Deleting all local data cannot be undone without a backup. Uninstalling Mizani can permanently remove your records. Export a backup first if you want to keep a copy.
 

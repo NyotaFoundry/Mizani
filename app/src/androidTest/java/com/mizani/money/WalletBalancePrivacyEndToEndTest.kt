@@ -192,7 +192,7 @@ class WalletBalancePrivacyEndToEndTest {
         compose.onNodeWithText("MTN MoMo").performClick()
         compose.onNodeWithText("Current balance from recorded activity").assertExists()
         compose.onNodeWithText("Reconcile to current balance").performClick()
-        compose.onNodeWithText("Balance shown by MoMo or your provider")
+        compose.onNodeWithText("Balance shown by your mobile-money provider")
             .performTextInput("95765")
         compose.onNodeWithText("Record adjustment").performClick()
 

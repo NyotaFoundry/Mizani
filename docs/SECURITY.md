@@ -62,28 +62,46 @@ Encryption at rest does not protect data while the device is unlocked and the ap
 ## Website report page
 
 The separate Angular `website/` dashboard accepts the app's human-readable transaction CSV only.
-That file is not encrypted and can contain dates, amounts, wallet and category names, payees, notes,
-and mobile money provider references. The page reads it in the current browser tab and calculates a
-report locally. It does not send financial rows to Mizani or an AI provider, persist the ledger in
-browser storage, or log imported values. The user can clear the in-memory session or close the tab.
-The ordinary website host can still process request metadata such as IP address and user agent; the
-selected file is not part of those page requests.
+Manual file selection parses it in the current browser tab and does not send its rows to a server.
+The optional QR flow is a separate, explicit user action: Android makes a minimized CSV and encrypts
+it to the browser's one-time P-256 public key using ECDH, HKDF-SHA-256 and AES-256-GCM. The Vercel
+function and Upstash Redis relay public metadata and ciphertext for at most ten minutes; neither
+receives the readable transaction rows. The browser keeps its private key in tab memory, validates
+all ciphertext and CSV rows, then imports the report in memory. Successful completion or cancellation
+requests deletion; interrupted sessions expire. Provider backups may persist longer than Redis TTL.
+The page does not persist the ledger in browser storage or log imported values. Vercel and Upstash
+may process request metadata such as IP address and user agent.
+
+The QR contains a bearer transfer ID and must be treated as sensitive. Anyone who sees it may
+interrupt the temporary session, although they cannot decrypt the transfer; scan only a QR shown in
+the official website tab the user opened. Exact allowlisted HTTPS-origin and key-pinning checks, short expiry, payload
+bounds, authenticated encryption, HTTPS, same-origin API checks, generic errors, and request
+no-store headers reduce exposure. These controls do not protect against a compromised device,
+browser, website account, or provider infrastructure. Configure Vercel WAF rate limits and verify
+that request bodies and authorization headers are excluded from logs before production. The client
+creation endpoint has per-client and global Redis rate limits; same-origin checks are not an abuse
+control for non-browser callers.
 
 The dashboard has a deterministic question helper and an optional, separately authorized AI note.
 The note is limited to supported desktop Google Chrome with an already-ready on-device model.
 Only five summary totals, currency, row count and up to six monthly spending totals enter the model.
 The CSV, individual transactions, user-entered labels and typed questions are excluded. Cancel and
-destroy the session when the report changes or the user clears it. Keep `connect-src 'none'` and
-do not add a model download, provider credentials or remote fallback.
+destroy the session when the report changes or the user clears it. `connect-src 'self'` is permitted
+only for the relay API. Do not add a model download, provider credentials or remote fallback.
 Before selecting a file, it links the website-specific Terms and Privacy Notice and asks the user to
 acknowledge that the export is unencrypted and results are descriptive. The page reports accepted
 and rejected rows and does not silently coerce invalid money values.
 
-If a future version adds remote AI, backend upload, accounts, or sync, perform a new threat model
-and privacy review before implementation. In particular, define the data sent to each provider,
-retention and deletion behavior, legal basis and consent, abuse controls, secret handling, key
-revocation guidance, and request-log redaction. Provider keys must not be shipped in public browser
-code.
+The website currently has an opt-in minimized Android-to-browser transfer, but no remote AI,
+accounts, or ledger sync. Before enabling the relay in production, use a dedicated Upstash database,
+configure Vercel secrets for the intended environment, verify logs omit request bodies and
+authorization headers, configure Vercel WAF rate limiting, and review Upstash and Vercel retention
+and backups. Test create, pairing, chunk upload, browser decrypt/import, cancellation and expiry in
+an isolated Preview environment. Provider keys must not be shipped in public browser code.
+
+Any future remote AI, account, or sync feature needs a new threat model and privacy review. Define
+the exact fields sent, purpose, provider terms, retention, deletion, consent, abuse controls, secret
+handling, and request-log redaction before implementation.
 
 ## Security maintenance
 

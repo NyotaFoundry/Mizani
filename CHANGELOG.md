@@ -6,14 +6,23 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-07
+
 ### Added
 
+- Add an optional QR-paired, end-to-end encrypted transfer of minimized transaction exports from Android to the browser report page, with bounded temporary relay storage and explicit in-app confirmation.
 - Add an Angular promotional website and a browser-local dashboard for Mizani transaction CSV exports, with deterministic summaries, a local question helper, data-quality reporting, and separate website Terms and Privacy pages.
 - Configure the Angular website for Vercel builds, client-side route rewrites, and restrictive response security headers.
 - Add a sample report, printable reports, and opt-in on-device AI notes for the website workspace on supported desktop Chrome.
 
 ### Changed
 
+- Restrict browser relay calls to the production HTTPS origin or explicitly allowed Preview origins.
+- Explain that someone viewing a transfer QR can interrupt the short-lived session but cannot decrypt its data.
+- Clarify that QR pairing requires the official HTTPS site and an available connection service.
+- Give a clearer recovery step when Google Play services cannot start the QR scanner.
+- Use provider-neutral “mobile money” wording in the Home import action and wallet balance guidance.
+- Update Android and website privacy disclosures, Terms, Play Data Safety review guidance, and third-party notices for the optional website transfer and QR scanner dependency.
 - Improve website search and link previews with focused metadata and a Mizani share image, add a practical FAQ about offline use and changing phones, use Google's official Play badge, and update app and website legal documents to name Nyota Foundry as provider.
 - Redesign the Mizani website around offline money tracking with responsive layouts, an interactive
   Android screen preview, optimized WebP imagery, and direct links to the Google Play listing.
@@ -32,6 +41,9 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
   outside CI.
 
 ### Fixed
+
+- Erase a one-time relay session after any failed Android transfer that passed pairing verification,
+  including failures before the first chunk upload.
 
 - Fix the iOS Swift package manifest so `swift test --package-path iosApp/MizaniCore` compiles under
   Swift 6.

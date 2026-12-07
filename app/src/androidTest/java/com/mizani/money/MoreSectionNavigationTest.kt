@@ -289,7 +289,7 @@ class MoreSectionNavigationTest {
         compose.waitUntil(timeoutMillis = 20_000) {
             compose.onAllNodesWithText("Add your first transaction").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Import MoMo message").performClick()
+        compose.onNodeWithText("Import a mobile-money message").performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithContentDescription("Help with Mobile-money import")
                 .fetchSemanticsNodes().isNotEmpty()

@@ -1,5 +1,6 @@
 # Gradle / Android Studio
 .gradle/
+/.gradle-local/
 **/build/
 local.properties
 *.iml

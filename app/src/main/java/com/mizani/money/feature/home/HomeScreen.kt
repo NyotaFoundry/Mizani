@@ -544,7 +544,7 @@ private fun FirstTransactionCard(
             Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
                 Text("Add your first transaction")
             }
-            TextButton(onClick = onImportMessage) { Text("Import MoMo message") }
+            TextButton(onClick = onImportMessage) { Text("Import a mobile-money message") }
         }
     }
 }

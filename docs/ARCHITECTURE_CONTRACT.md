@@ -10,9 +10,10 @@ feature flows are implemented and validated.
 - The local encrypted database is the canonical data source. UI layers read from it; the
   network (when it exists) would only feed it.
 - No account is required. Guest mode does not depend on any server response.
-- Before an account exists, financial data must not be synchronized to an application
-  backend. There is no backend endpoint; internet access is used only for optional public
-  exchange-rate lookups.
+- Financial data stays on device by default. The optional one-time website export is an explicit
+  user action: Android creates a minimized transaction CSV, encrypts it for the paired browser,
+  and sends only ciphertext through a short-lived relay. The relay cannot return plaintext or
+  decrypt the CSV. This is not account sync and does not change the local database as source of truth.
 - Creating an account would enable synchronization; it must never replace the local
   database. Local export and deletion remain available.
 
@@ -190,13 +191,21 @@ feature flows are implemented and validated.
 
 ## Static website boundary
 
-`website/` is a separate Angular application that builds to static files. It promotes the Android
-app and provides an optional CSV report page. It is not an account, sync service, backend, or
-replacement for the encrypted app database.
+`website/` is a separate Angular application that builds to static files, with one Vercel function
+and temporary Redis store for the opt-in QR transfer. It promotes the Android app and provides a
+local CSV report page. It is not an account, sync service, or replacement for the encrypted app
+database.
 
-- The report page accepts only the transaction CSV exported by Mizani. It reads the selected file
-  in the browser tab, validates rows, and computes deterministic summaries there. It does not send
-  the file or financial rows over the network, store them in browser storage, or write them to logs.
+- A CSV selected from a file is read in the browser tab, validated, and summarized there. It is not
+  sent over the network or stored in browser storage.
+- If the user starts a QR transfer, the phone sends a minimized CSV with date, type, amount, currency,
+  fee, and category only. It omits wallet names, payees, notes, income sources, IDs, references,
+  schedules, investment data, and backups. The phone and browser use ephemeral P-256 ECDH, HKDF-SHA256,
+  and per-chunk AES-256-GCM. The server stores only ciphertext and public keys in a bounded ten-minute
+  session. The browser verifies the pinned public key, expiry, all chunks, authentication tags, and
+  complete CSV schema before importing. It then requests atomic session deletion. Use an allowlisted
+  HTTPS origin, do not expose the bearer transfer ID in URLs, logs, storage, or links, and keep private
+  keys in memory only.
 - The CSV remains unencrypted and includes user-entered fields. The page must make this clear before
   file selection and must offer a clear-session action. It must report accepted and rejected rows.
 - The report question helper is rule-based. A separate opt-in note may use desktop Google Chrome's
@@ -204,8 +213,8 @@ replacement for the encrypted app database.
   the currency, accepted-row count and up to six monthly figures. Exclude imported strings, individual
   rows and helper questions. Destroy the model session after execution, cancellation or report change.
   The website makes no cloud AI calls, accepts no provider credentials and triggers no model download.
-- Any future remote AI, server upload, account, or synchronization flow is a separate product and
-  security decision. It must define the exact fields leaving the device, purpose, retention,
+- Any remote AI, broader server upload, account, or synchronization flow is still a separate product
+  and security decision. It must define the exact fields leaving the device, purpose, retention,
   deletion, provider terms, user consent, cost controls, and verification before implementation.
-  Never expose a provider secret in browser code. Keep the mobile app's existing offline/data
-  boundary unchanged unless a separate product decision updates this contract.
+  Never expose a provider secret in browser code. The optional QR flow transfers only the minimized
+  CSV and does not connect to an AI provider.

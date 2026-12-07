@@ -1,7 +1,7 @@
 # Mizani Privacy Notice
 
-**Version:** 2026-11-19-1
-**Effective:** 19 November 2026
+**Version:** 2026-12-07-1
+**Effective:** 7 December 2026
 **Provider:** Nyota Foundry
 **Address:** Kampala, Uganda
 **Contact:** paul.ochieng.dev@gmail.com
@@ -40,25 +40,29 @@ When Mizani is installed from Google Play, the Play in-app update service may ch
 
 When you use Send feedback, the email app you choose may process and retain the message under its own terms. The feedback message includes the text you write and basic Mizani and Android version information; it does not include transaction amounts, balances, wallet names, or backup data unless you put them in the message yourself.
 
+If you choose **Send to website for analysis**, Mizani creates a one-time transaction CSV containing dates, transaction types, amounts, currencies, fees, and category names. It excludes wallet names, payees, notes, income sources, transaction IDs, provider references, schedules, investments, and backups. After a PIN check and a separate confirmation, the app encrypts the CSV for the public key shown by the QR-paired browser and sends the ciphertext to `https://mizani-six.vercel.app` over HTTPS. The website relay receives session metadata and encrypted chunks, not readable transactions. The browser decrypts and validates the CSV in the current tab so the report can be calculated there. The relay session is deleted after successful transfer or cancellation; otherwise it expires after ten minutes. Vercel and Upstash may process request metadata, and their backups or infrastructure retention may outlast the Redis expiry. See [Vercel's Privacy Notice](https://vercel.com/legal/privacy-notice) and [Upstash's Privacy Policy](https://upstash.com/trust/privacy-policy). This transfer is optional and does not create an account or synchronize your ledger. Do not scan a QR code unless it is displayed by the official website you opened yourself.
+
 ## 5. Storage, security and retention
 
-Your financial records are encrypted and stored on this phone. Device security helps protect access to them. No security measure can guarantee that a device or data is safe in every circumstance.
+Your financial records are encrypted and stored on this phone by default. Device security helps protect access to them. No security measure can guarantee that a device or data is safe in every circumstance. The optional website transfer temporarily stores only end-to-end encrypted chunks at the relay; the browser key is kept in the current tab.
 
 Mizani sets Android's secure-window protection on app screens, dialogs and menus to block ordinary screenshots, screen recordings, and non-secure display capture. Android and device behavior varies; this cannot prevent capture with an external camera or on a compromised device.
 
-Mizani keeps no online copy of your ledger. Local records remain in the app until you delete all local data, clear the app's storage, or uninstall it. Delete all data also clears saved currency rates, settings and reminder schedules. Automatic device backups are disabled. Uninstalling the app or losing access to this phone may make local data unrecoverable.
+Mizani keeps no online copy of your ledger by default. When you use the optional website transfer, the relay temporarily stores end-to-end encrypted chunks for up to ten minutes; the paired browser decrypts the transaction CSV in its current tab. The transfer session is deleted after success or cancellation, or expires if the flow is interrupted. Infrastructure backups may persist beyond the relay's expiry. Local records remain in the app until you delete all local data, clear the app's storage, or uninstall it. Delete all data also clears saved currency rates, settings and reminder schedules. Automatic device backups are disabled. Uninstalling the app or losing access to this phone may make local data unrecoverable.
 
 ## 6. Exports and other services
 
 CSV exports and Excel workbooks are unencrypted and may expose your financial details to anyone who can access the file. The CSV is a transaction-ledger export; the Excel workbook and encrypted backup also include manual investment records. The workbook includes multiple sheets such as transactions, wallets, investments, budgets, recurring schedules, goals, debts and commitments. Imported transactions may include the provider and reference needed to prevent importing the same confirmation twice. A Mizani backup is encrypted with the passphrase you choose. When you save or restore a file, Android’s file picker and any destination service you select may process or store it under their own terms and privacy notice. Mizani cannot delete those external copies for you.
 
+The optional website transfer is different from saving a CSV file. It sends only dates, transaction types, amounts, currencies, fees and category names. The phone encrypts the data for the QR-paired website browser, and the relay temporarily stores ciphertext. The browser decrypts and processes it in memory; the relay cannot read it. You can cancel before completion. A transfer interrupted by closing the tab or losing connectivity may leave encrypted relay data until its ten-minute expiry, and provider backups may last longer. The website Privacy Notice describes the browser report and hosting providers.
+
 ## 7. Other services
 
-The provider does not receive or sell an online copy of your ledger, or use it for advertising. External services receive only the information described above or a file you choose to save. The operating system, app marketplace, and network providers may process technical information under their own terms. Feedback sent through your email provider is not a copy of the Mizani ledger; avoid including financial details in it.
+The provider does not receive or sell an online copy of your ledger by default, or use it for advertising. If you deliberately use the secure website transfer, the paired browser receives the minimized records you chose to send; the relay itself receives only encrypted chunks. Other external services receive only the information described above or a file you choose to save. The operating system, app marketplace, and network providers may process technical information under their own terms. Feedback sent through your email provider is not a copy of the Mizani ledger; avoid including financial details in it.
 
 ## 8. Your choices and privacy rights
 
-You can view and correct entries in the app, export your ledger from Settings, and delete local data from Settings. Deletion does not remove exports or backups already saved elsewhere. Currency-rate requests happen only when you convert a foreign-currency transaction or a commitment target. Update checks use GitHub for sideloaded builds and Google Play for Play-installed builds. Neither sends ledger entries. Optional reminders use local settings and check local records only. Shared or pasted transaction text is processed on this device and is not retained as a message.
+You can view and correct entries in the app, export your ledger from Settings, use or cancel the optional secure website transfer, and delete local data from Settings. Deletion does not remove exports or backups already saved elsewhere. Currency-rate requests happen only when you convert a foreign-currency transaction or a commitment target. Update checks use GitHub for sideloaded builds and Google Play for Play-installed builds. Neither sends ledger entries. Optional reminders use local settings and check local records only. Shared or pasted transaction text is processed on this device and is not retained as a message.
 
 Privacy rights depend on the law that applies where you live. That law may give you rights to request access, correction or deletion, object to certain processing, or complain to a data-protection authority. You can manage records stored only on this device in the app. For a request about information the provider handles, email paul.ochieng.dev@gmail.com. Do not email ledger details unless needed to handle your request.
 

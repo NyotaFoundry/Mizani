@@ -174,7 +174,9 @@ boundary. Do not add modules merely for aesthetics.
 ## Website
 
 `website/` is an Angular project outside the Gradle build. It contains the promotional site,
-standalone local CSV analysis page, legal pages, and static-host security headers. The CSV page has
-no server endpoint; it reads Mizani's transaction export in browser memory and runs deterministic
-calculations. It does not persist data or accept provider API keys. See
-[`website/README.md`](../website/README.md) for the local preview command and limitations.
+standalone CSV analysis page, legal pages, static-host security headers, and a Vercel API for the
+optional QR-paired encrypted transfer. Manual CSV selection remains browser-local; the transfer
+relay stores only bounded ciphertext temporarily in Upstash. The site has no accounts, ledger sync,
+or provider API-key connection. See [`website/README.md`](../website/README.md) and
+[`website/api/README.md`](../website/api/README.md) for local preview, deployment, and data-boundary
+details.

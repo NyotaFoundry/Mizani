@@ -630,12 +630,12 @@ private fun ReconcileBalanceDialog(
                 MizaniAmountField(
                     value = targetText,
                     onValueChange = { targetText = it },
-                    label = if (wallet.type == WalletType.DEBT) "Amount you currently owe" else "Balance shown by MoMo or your provider",
+                    label = if (wallet.type == WalletType.DEBT) "Amount you currently owe" else "Balance shown by your mobile-money provider",
                     currency = currency,
                 )
                 when {
                     targetText.isBlank() -> Text(
-                        "Enter the balance shown by your provider. This app does not sync with MoMo.",
+                        "Enter the balance shown by your provider. Mizani does not sync balances automatically.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

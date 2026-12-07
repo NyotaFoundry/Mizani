@@ -13,9 +13,12 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.mizani.money.core.legal.LegalDocuments
+import com.mizani.money.core.model.CategoryType
 import com.mizani.money.core.model.DarkThemeStyle
 import com.mizani.money.core.model.ThemeMode
+import com.mizani.money.core.model.TransactionType
 import com.mizani.money.core.model.WalletType
+import com.mizani.money.data.repo.TransactionDraft
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -23,6 +26,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 /** End-to-end coverage for saved appearance choices and sensitive export/backup confirmation. */
 @RunWith(AndroidJUnit4::class)
@@ -158,6 +162,49 @@ class AppearanceAndSecurityEndToEndTest {
         compose.onNodeWithText("Create encrypted backup").performScrollTo().performClick()
         compose.onNodeWithText("Confirm your identity").assertExists()
         compose.onNodeWithText("Cancel").performClick()
+    }
+
+    @Test
+    fun websiteTransferRequiresPinAndSeparateConsentBeforeOpeningScanner() = runBlocking {
+        val snapshot = app.container.financeRepository.snapshot.first()
+        app.container.financeRepository.saveTransaction(
+            TransactionDraft(
+                type = TransactionType.INCOME,
+                amountMinor = 100_000,
+                walletId = snapshot.wallets.first().id,
+                categoryId = snapshot.categories.first { it.type == CategoryType.INCOME }.id,
+                date = LocalDate.now(),
+            ),
+        )
+        openDataTools()
+
+        compose.onNodeWithText("Send analysis copy to website").performScrollTo().performClick()
+        compose.onNodeWithText("Set up a PIN first").fetchSemanticsNode()
+        compose.onNodeWithText("Set up PIN").performClick()
+        compose.onNodeWithText("Create a 6-digit PIN").fetchSemanticsNode()
+        enterPin("123456")
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Confirm your PIN").fetchSemanticsNodes().isNotEmpty()
+        }
+        enterPin("123456")
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("PIN set up", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithText("Send analysis copy to website").performScrollTo().performClick()
+        compose.onNodeWithText("Confirm your identity").fetchSemanticsNode()
+        enterPin("123456")
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText("Send an analysis copy to the website?").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Anyone who sees the QR may interrupt", substring = true).fetchSemanticsNode()
+        compose.onNodeWithText("Cancel").performClick()
+
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Send an analysis copy to the website?").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText("Send analysis copy to website").fetchSemanticsNode()
+        Unit
     }
 
     private fun openSettings() {

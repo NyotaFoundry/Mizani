@@ -1,6 +1,6 @@
 # Play Store release checklist
 
-Status as of 19 November 2026: **NO-GO until the owner completes the external Play Console,
+Status as of 7 December 2026: **NO-GO until the owner completes the external Play Console,
 legal, signing, and device-testing gates below.** This document separates repository evidence from
 actions that cannot be performed from the source tree.
 
@@ -12,8 +12,8 @@ The policy-specific evidence review is tracked in [Google Play policy audit](GOO
 | --- | --- |
 | App | Mizani |
 | Application ID | `com.mizani.money` |
-| Current version | `1.10.0` |
-| Current derived version code | `1010000`; confirm it is greater than the latest Play version code |
+| Current source version | `1.14.0` |
+| Current derived version code | `1014000`; confirm it is greater than the latest Play version code |
 | Provider | Nyota Foundry; confirm legal authority to publish |
 | Privacy contact | `paul.ochieng.dev@gmail.com`; confirm it is monitored |
 | Release address | Kampala, Uganda; owner-confirmed release value |
@@ -26,9 +26,9 @@ The policy-specific evidence review is tracked in [Google Play policy audit](GOO
 - [x] Release build uses R8/resource shrinking and an Android App Bundle output.
 - [x] Local financial records use encrypted storage and user-managed encrypted backups.
 - [x] Automatic app-data backup and device transfer are disabled.
-- [x] No account, cloud sync, advertising, analytics, SMS, contacts, location, camera, or storage feature was found.
+- [x] No account, cloud ledger sync, advertising, analytics, SMS, contacts, location, camera permission, or broad storage feature was found. The optional QR transfer is a user-initiated network export and is covered separately.
 - [x] The app has an in-app local-data deletion flow.
-- [x] The in-app Terms and Privacy Notice name Nyota Foundry, retain the documented contact and address, and use the 19 November 2026 revisions.
+- [x] The in-app Terms and Privacy Notice name Nyota Foundry, retain the documented contact and address, and use the 7 December 2026 revisions.
 - [x] Navigation regression fix is covered by unit/build checks and a compiled Android UI regression test.
 - [x] Manual offline investment snapshots are isolated from ledger transactions, protected by the existing value-visibility control, and included in encrypted backups and Excel exports.
 - [x] Daily reminders default on only after onboarding creates a local workspace; existing explicit opt-outs remain authoritative.
@@ -43,13 +43,13 @@ The policy-specific evidence review is tracked in [Google Play policy audit](GOO
 - [ ] Confirm the developer account type: personal or organization.
 - [ ] Ensure the developer name, provider name, support email, and legal information are consistent.
 - [ ] Complete any payments-profile or organization verification requested by Play Console.
-- [ ] If this is a newly created personal account, confirm whether Play requires the closed-test requirement before production access.
+- [ ] Check whether this is a personal account created after 13 November 2023. If so, run a closed test with at least 12 testers opted in continuously for 14 days before applying for production access. Record tester engagement, feedback, and resulting changes; see [Google's testing requirement](https://support.google.com/googleplay/android-developer/answer/14151465).
 
 ### 2. Complete Play Console declarations
 
 - [ ] Register `com.mizani.money` and create the app entry.
 - [ ] Complete the Financial features declaration for this budgeting and manual investment-record app. Review the exact Play category for portfolio management and do not claim trading, brokerage connectivity, or advice that the app does not provide.
-- [ ] Complete the Data Safety form from the actual release behavior. Review local-only ledger data, exchange-rate currency-code requests, non-Play update checks, and user-selected exports/backups.
+- [ ] Complete the Data Safety form from the actual release behavior and resolved SDKs. Include the user-initiated transfer of minimized financial records to the website browser via the Vercel/Upstash ciphertext relay, exchange-rate currency-code requests, non-Play update checks, user-selected exports/backups, and Google Play Services Code Scanner processing. Encryption and short retention do not replace disclosure.
 - [ ] Complete the Content rating questionnaire; do not leave the app unrated.
 - [ ] Declare target audience and whether the app contains ads. The source indicates no ads.
 - [ ] Provide app-access instructions: no account is required; reviewers can use a fresh workspace, complete onboarding, and use Settings for backup, reminders, privacy documents, and local-data deletion.
@@ -85,6 +85,7 @@ release-owner gates and future-feature constraints:
 - [ ] Confirm the email inbox is monitored for privacy requests and legal notices.
 - [ ] Review Uganda PDPO obligations and any requirements for Kenya, Tanzania, Rwanda, Nigeria, Ghana, and South Africa before selecting those markets.
 - [ ] Confirm the public Privacy Notice exactly matches the in-app copy and the Data Safety answers.
+- [ ] Obtain privacy/legal approval for the Vercel and Upstash data flow and verify the website's public notices before enabling production relay credentials.
 - [ ] Retain Storyset asset evidence and verify the in-app attribution.
 - [ ] Review the generated open-source license list against the exact release dependency graph.
 
@@ -105,6 +106,7 @@ release-owner gates and future-feature constraints:
 - [ ] Test an upgrade over the previous signed build.
 - [ ] Test API 24, a current Android device, API 35/36+, ARM64, and a 16 KB page-size environment.
 - [ ] Exercise onboarding, offline startup, expense/income/transfer entry, editing, deletion, import, manual investment create/edit/archive/value masking, exports, backup restore, app lock, biometric unlock, reminders, and local-data deletion.
+- [ ] Exercise QR pairing on the published HTTPS domain using an isolated Preview relay: consent, PIN confirmation, invalid/expired QR, disconnect/cancel, browser validation, report replacement, relay deletion and expiry. Never use production financial data in this test.
 - [ ] Exercise TalkBack, large fonts, compact screens, landscape, keyboard/IME flows, and back navigation.
 - [ ] Test the Play in-app update flow from an internal-test track: a normal release uses the flexible
   flow, a priority-4-or-higher release uses the immediate flow, cancellation is non-destructive, and
@@ -127,7 +129,7 @@ release-owner gates and future-feature constraints:
 
 ## If an update does not appear or install
 
-1. Confirm `mizaniVersionName` was bumped and `printReleaseVersion` shows a code greater than every Play artifact; 1.10.0 = 1010000. Never edit versionCode directly.
+1. Confirm `mizaniVersionName` was bumped only for an approved release and `printReleaseVersion` shows a code greater than every Play artifact; current source is 1.14.0 = 1014000. Never edit versionCode directly.
 2. Confirm the release is on the intended track, not internal/closed only; managed publishing is released; staged rollout is at the intended percentage.
 3. Do not sideload a locally signed release APK over a Play install; uninstall it and install from Play/Internal testing. Play App Signing uses a different certificate.
 4. Upload an AAB (`:app:bundleRelease`) and verify the version in the AAB; confirm Play Console accepted it without a version-code error.

@@ -156,6 +156,7 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.play.services.oss.licenses)
     implementation(libs.play.app.update)
+    implementation(libs.play.services.code.scanner)
     implementation(libs.androidx.window)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.sqlcipher.android)
@@ -165,6 +166,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     testImplementation(libs.junit)
+    testImplementation(libs.orgJson)
     testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(libs.androidx.junit)

@@ -29,6 +29,7 @@ import com.mizani.money.data.local.WorkspaceEntity
 import com.mizani.money.data.repo.FinanceRepository
 import com.mizani.money.data.repo.RestoreBundle
 import com.mizani.money.data.repo.BackupValidator
+import com.mizani.money.data.repo.LedgerSnapshot
 import com.mizani.money.domain.analytics.AnalyticsEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -38,6 +39,7 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.io.OutputStream
 import java.math.BigDecimal
+import java.util.Arrays
 
 class BackupException(message: String) : Exception(message)
 
@@ -111,6 +113,15 @@ class ExportManager(
                 builder.append(escaped.joinToString(",")).append('\n')
             }
         return builder.toString()
+    }
+
+    /**
+     * Builds a minimized CSV for the explicitly user-initiated website analysis transfer.
+     * Unlike the regular CSV export this excludes wallet names, payees, notes, income-source
+     * labels, linked IDs, original foreign amounts, and mobile-money provider references.
+     */
+    suspend fun buildAnalysisCsvBytes(): ByteArray {
+        return buildAnalysisCsvBytes(repository.snapshot.first())
     }
 
     /** Writes a multi-sheet, Excel-compatible workbook without formula evaluation or macros. */
@@ -937,6 +948,58 @@ class ExportManager(
             "wallets", "investments", "categories", "incomeSources", "transactions", "budgets", "budgetLines",
             "goals", "contributions", "recurring", "debts", "commitments", "commitmentPayments",
         )
+    }
+}
+
+internal fun buildAnalysisCsvBytes(snapshot: LedgerSnapshot): ByteArray {
+    require(snapshot.transactions.size <= 50_000) { "analysis_row_limit" }
+    val currency = Currencies.byCode(snapshot.currencyCode)
+    val categories = snapshot.categories.associateBy { it.id }
+    val output = WipingByteArrayOutputStream()
+    try {
+        output.write("date,type,amount,currency,fee,category\n".toByteArray(Charsets.UTF_8))
+        snapshot.transactions
+            .sortedWith(compareBy<TransactionEntity> { it.localDateEpochDay }.thenBy { it.occurredAt })
+            .forEach { transaction ->
+                val category = transaction.categoryId?.let { categories[it]?.name } ?: ""
+                require(category.length <= MAX_ANALYSIS_FIELD_CHARACTERS) { "transfer_size" }
+                val row = listOf(
+                    csvEscape(LocalDate.ofEpochDay(transaction.localDateEpochDay).toString()),
+                    csvEscape(transaction.type.name),
+                    csvEscapeNumeric(MoneyFormat.toInput(transaction.amountMinor, currency).ifBlank { "0" }),
+                    csvEscape(transaction.currencyCode),
+                    csvEscapeNumeric(MoneyFormat.toInput(transaction.feeMinor, currency).ifBlank { "0" }),
+                    csvEscape(category),
+                ).joinToString(",") + "\n"
+                output.write(row.toByteArray(Charsets.UTF_8))
+            }
+        return output.takeBytes()
+    } finally {
+        output.erase()
+    }
+}
+
+internal const val MAX_ANALYSIS_EXPORT_BYTES = 10 * 1024 * 1024
+private const val MAX_ANALYSIS_FIELD_CHARACTERS = 32_767
+
+private class WipingByteArrayOutputStream : java.io.ByteArrayOutputStream() {
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        if (len < 0 || count.toLong() + len > MAX_ANALYSIS_EXPORT_BYTES) {
+            throw IllegalArgumentException("transfer_size")
+        }
+        super.write(b, off, len)
+    }
+
+    override fun write(b: Int) {
+        if (count >= MAX_ANALYSIS_EXPORT_BYTES) throw IllegalArgumentException("transfer_size")
+        super.write(b)
+    }
+
+    fun takeBytes(): ByteArray = toByteArray().also { erase() }
+
+    fun erase() {
+        Arrays.fill(buf, 0)
+        reset()
     }
 }
 

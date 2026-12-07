@@ -2,6 +2,46 @@
 
 ## Automated verification
 
+### Secure website transfer and Android regression run (2026-12-07)
+
+The phone-to-website transfer is covered at the contract level with a fake relay store: the browser
+creates a session, receives encrypted chunks, decrypts the minimized CSV in memory, and consumes the
+session. The Angular local server does not host Vercel functions, so this run does not claim a live
+phone-to-deployed-site transfer or production relay verification.
+
+Verified on Windows with:
+
+```powershell
+.\gradlew.bat --gradle-user-home 'C:\Users\USER\.gradle' --no-daemon --console=plain :shared:testAndroidHostTest :app:testDebugUnitTest :app:assembleDebug
+.\gradlew.bat --gradle-user-home 'C:\Users\USER\.gradle' --no-daemon --console=plain :app:assembleDebugAndroidTest
+cd website
+npm run test:transfer
+npm run build
+npx tsc --ignoreConfig --noEmit --strict --target ES2022 --module preserve --moduleResolution bundler --lib ES2022,DOM --allowImportingTsExtensions lib/transfer-relay.ts api/transfers.ts src/app/services/transfer-crypto.ts
+```
+
+Both Gradle invocations passed. The 19 Android instrumentation classes (55 test methods) also passed
+when run individually on emulator-5554 in disposable Android user 10. The run covered security and
+app lock, encrypted backup/restore, recurring and foreign-currency commitments, reminders, import,
+navigation, settings persistence, wallet privacy, and startup. `LargeDatasetPerformanceTest` seeded
+10,000 fictional transactions and passed its Home, Activity, search, Insights, snapshot, and export
+checks. Some initial UI runs failed while the emulator screen was asleep; after waking it, the
+reminder, More, navigation, and splash classes passed on isolated reruns. User 0 was not reset.
+
+All 11 transfer contract tests passed, including the simulated create/upload/decrypt/consume flow;
+the Angular production build and focused TypeScript check passed. The loopback development server
+returned HTTP 200 for `/`, `/analysis`, `/terms`, and `/privacy`. A local Vercel relay store was not
+configured, and no production deployment, real HTTPS pairing, or Play Console review was performed.
+
+A browser walkthrough imported a synthetic 19-column CSV matching the Android app's regular export.
+The report accepted all 3 rows and calculated UGX 50,000 income, UGX 12,500 expenses, UGX 1,500 in
+refunds, UGX 100 in fees, and UGX 38,900 recorded change. Afterward, the “Clear report” action removed
+the sample report from the tab and displayed its cleared status. On the deployed `/analysis` page,
+the QR connection section was absent; opening
+`/api/transfers` returned the site shell rather than the relay API. The source QR flow is therefore
+not available on the current deployment and still needs a configured, deployed relay before it can
+be tested live.
+
 ### Savings-goal KMP/Android and iOS source verification attempt (2026-11-15)
 
 Added KMP goal amount/allocation rules and Android repository checks, plus iOS schema v4, encrypted
@@ -500,6 +540,66 @@ compilation, Xcode build, simulator behavior, and physical-device checks remain 
 this environment has no Mac or Xcode.
 
 ## Scope and data compatibility
+
+### QR transfer and release-readiness verification (2026-12-07)
+
+The relay validates browser `Origin` against the fixed HTTPS production origin and an optional
+explicit `TRANSFER_ALLOWED_ORIGINS` allowlist. Forwarded host/protocol headers no longer establish
+trust. Native Android requests without `Origin` remain supported. An Android transfer that fails
+after pairing verification best-effort consumes the temporary relay session. The app warns that a
+person who sees the QR can interrupt the short-lived session but cannot decrypt the payload.
+
+Verified with:
+
+```powershell
+.\gradlew.bat :shared:testAndroidHostTest :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug :app:assembleDebugAndroidTest
+```
+
+The shared and Android JVM tests passed; Android main and test APKs built. The newly added QR consent
+UI test passed on the API 36.1 emulator in Android user 11. Then all 19 instrumentation classes were
+run as separate `adb shell am instrument --user 11` invocations: 56 test methods passed, including
+settings/PIN and transfer-disclosure cancellation, recurring reminders, imports, backup restore,
+migration, investments, wallet privacy, navigation, repository invariants, and the 10,000-transaction
+performance case. Android user 0 was not targeted. App screenshots are blocked by `FLAG_SECURE`; UI
+checks use Compose semantics and interaction assertions.
+
+A further scanner-launch attempt did not open the Google Play services scanner. Play services logged a
+network error while trying to fetch its optional barcode UI module in this emulator profile. The app
+did not raise a scanner activity during the instrumentation probe, so its scanner failure callback was
+not asserted. No QR was decoded and no Android-to-browser relay transfer was completed. The scanner
+dependency and manifest module metadata are configured as Google documents, but scanner launch and QR
+decode still need verification on an online Play-enabled device.
+
+Website verification passed: `npm run test:transfer` (14 tests), strict transfer API TypeScript
+checking, and `npm run build`. The local `/analysis` page is running and shows the QR flow disabled on
+HTTP localhost as designed. The deployed `/analysis` page was also opened and still does not contain
+the QR section, so the live Android-to-website pairing has not been completed. Source tests use a fake
+relay and do not replace an isolated Preview deployment with dedicated Redis credentials.
+
+At the time of the full emulator suite, the debug APK reported min SDK 24, target SDK 37,
+versionName `1.13.0`, and versionCode `1013000`; its merged permissions included biometric,
+notifications, Internet and platform service permissions, with no camera, SMS, contacts, location,
+or broad-storage permission. Google Play currently requires API 36 or higher for new apps and
+updates; the artifact targets API 37. Play Console declarations and account status were not accessed.
+
+After the owner's release request, the source version was bumped to `1.14.0`. Verified that version
+with:
+
+```powershell
+.\gradlew.bat --gradle-user-home 'C:\Users\USER\.gradle' --no-daemon --console=plain :shared:testAndroidHostTest :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug :app:assembleDebugAndroidTest :app:lintRelease :app:bundleRelease :app:printReleaseVersion
+```
+
+All tasks passed. `printReleaseVersion` reported versionName `1.14.0` and versionCode `1014000`; the
+debug APK reports target SDK 37. Release lint reported 0 errors, 54 warnings and 8 hints. The release
+AAB was built but `jarsigner -verify` reported `jar is unsigned`; it was removed after verification.
+The 56-method emulator suite above ran before the version-only bump, and the four-test focused
+security/QR-consent class was rerun after the latest UI-copy change, also before the version bump.
+
+The requested release version is now `1.14.0` (`versionCode 1014000`). This version bump does not
+make the app ready for production submission: the live QR integration is still unverified. Do not
+submit a production release until the website and relay are deployed to an isolated Preview
+environment, the actual Android-to-browser transfer is tested there, and the Play Console, signing,
+legal, and account-specific testing requirements are complete.
 
 The active app flow includes Home, Activity, Insights, wallets, categories, data export, user-reviewed
 mobile-money text import, and one-off commitments. Repeating schedules and debt remain separate

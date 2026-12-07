@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Share
 import com.mizani.money.ui.components.MizaniAlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -94,6 +95,8 @@ import com.mizani.money.domain.export.BackupFileReader
 import com.mizani.money.feature.lock.PinSetupDialog
 import com.mizani.money.feature.lock.PinVerifyDialog
 import com.mizani.money.feature.lock.SensitiveActionConfirmationDialog
+import com.mizani.money.feature.export.AnalysisTransferClient
+import com.mizani.money.feature.export.TransferQrPayload
 import com.mizani.money.ui.AppUiState
 import com.mizani.money.ui.AppViewModel
 import com.mizani.money.ui.PIN_RETRY_MESSAGE
@@ -113,6 +116,7 @@ import com.mizani.money.ui.theme.colorThemePreviewColor
 import com.mizani.money.reminder.DailyReminderNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -120,11 +124,15 @@ import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 private enum class SensitiveDataAction(val description: String) {
     CSV_EXPORT("export transactions as a CSV file"),
     EXCEL_EXPORT("export an Excel workbook"),
     ENCRYPTED_BACKUP("create an encrypted backup"),
+    WEB_ANALYSIS_TRANSFER("send an analysis copy to the Mizani website"),
 }
 
 @Composable
@@ -146,6 +154,13 @@ fun SettingsScreen(
     val reminderTestLabel = stringResource(R.string.settings_send_test_reminder)
     val dailyReminderTitle = stringResource(R.string.settings_daily_reminder_title)
     val habitNotificationTitle = stringResource(R.string.settings_habit_notifications_title)
+    val transferTransactionCount = state.snapshot.transactions.size
+    val transferDateRange = remember(state.snapshot.transactions) {
+        val first = state.snapshot.transactions.minOfOrNull { it.localDateEpochDay }
+        val last = state.snapshot.transactions.maxOfOrNull { it.localDateEpochDay }
+        if (first == null || last == null) null
+        else "${java.time.LocalDate.ofEpochDay(first)} to ${java.time.LocalDate.ofEpochDay(last)}"
+    }
 
     var message by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -160,6 +175,12 @@ fun SettingsScreen(
     var showAccentColorPicker by rememberSaveable { mutableStateOf(false) }
     var showCsvWarning by remember { mutableStateOf(false) }
     var showExcelWarning by remember { mutableStateOf(false) }
+    var showWebTransferDisclosure by remember { mutableStateOf(false) }
+    var showWebTransferConfirmation by remember { mutableStateOf(false) }
+    var isScanningTransferQr by remember { mutableStateOf(false) }
+    var isSendingTransfer by remember { mutableStateOf(false) }
+    var pendingTransferQr by remember { mutableStateOf<TransferQrPayload?>(null) }
+    var transferJob by remember { mutableStateOf<Job?>(null) }
     var showBackupPassphrase by remember { mutableStateOf(false) }
     var showRestorePassphrase by remember { mutableStateOf(false) }
     var showRestoreConfirm by remember { mutableStateOf(false) }
@@ -178,6 +199,15 @@ fun SettingsScreen(
     var showReminderNotificationSettings by rememberSaveable { mutableStateOf(false) }
     var notificationSettingsRevision by remember { mutableStateOf(0) }
     var pendingNotificationEnable by rememberSaveable { mutableStateOf("daily") }
+    val transferClient = remember { AnalysisTransferClient() }
+    val scannerOptions = remember {
+        GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+    }
+    val qrScanner = remember(context, scannerOptions) {
+        GmsBarcodeScanning.getClient(context, scannerOptions)
+    }
 
     fun requestSensitiveAction(action: SensitiveDataAction) {
         error = null
@@ -201,7 +231,76 @@ fun SettingsScreen(
             SensitiveDataAction.CSV_EXPORT -> showCsvWarning = true
             SensitiveDataAction.EXCEL_EXPORT -> showExcelWarning = true
             SensitiveDataAction.ENCRYPTED_BACKUP -> showBackupPassphrase = true
+            SensitiveDataAction.WEB_ANALYSIS_TRANSFER -> showWebTransferDisclosure = true
             null -> Unit
+        }
+    }
+
+    fun clearPendingTransferQr() {
+        pendingTransferQr?.webPublicKey?.fill(0)
+        pendingTransferQr = null
+    }
+
+    fun startTransferQrScan() {
+        isScanningTransferQr = true
+        qrScanner.startScan()
+            .addOnSuccessListener { barcode ->
+                isScanningTransferQr = false
+                val raw = barcode.rawValue
+                if (raw.isNullOrBlank()) {
+                    error = "That QR code could not be read. Try again with a new code from the report page."
+                } else {
+                    scope.launch {
+                        var parsed: TransferQrPayload? = null
+                        try {
+                            parsed = TransferQrPayload.parse(raw)
+                            transferClient.verifyPairing(parsed)
+                            pendingTransferQr = parsed
+                            showWebTransferConfirmation = true
+                            error = null
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            parsed?.webPublicKey?.fill(0)
+                            error = "That QR code is invalid, expired, or not an active Mizani website session. No data was sent."
+                        }
+                    }
+                }
+            }
+            .addOnCanceledListener { isScanningTransferQr = false }
+            .addOnFailureListener {
+                isScanningTransferQr = false
+                error = "The QR scanner could not start. Connect to the internet and make sure Google Play services is available, then try again."
+            }
+    }
+
+    fun sendWebsiteAnalysisCopy() {
+        val pairing = pendingTransferQr ?: return
+        showWebTransferConfirmation = false
+        isSendingTransfer = true
+        transferJob = scope.launch {
+            var csvBytes: ByteArray? = null
+            try {
+                val analysisBytes = withContext(Dispatchers.IO) { vm.exporter.buildAnalysisCsvBytes() }
+                csvBytes = analysisBytes
+                transferClient.send(pairing, analysisBytes)
+                message = "Encrypted transfer submitted. Open the report page to finish importing it."
+                error = null
+            } catch (cancelled: CancellationException) {
+                error = "Transfer canceled before completing. Your local ledger was not changed."
+                throw cancelled
+            } catch (failure: Exception) {
+                error = when ((failure as? IllegalArgumentException)?.message) {
+                    "analysis_row_limit" -> "The website can import up to 50,000 transactions per transfer. Your ledger is unchanged."
+                    "transfer_size" -> "This analysis export exceeds the website's 10 MB limit. Your ledger is unchanged."
+                    else -> "The encrypted transfer could not be completed. Your ledger is unchanged. Start again with a fresh QR code."
+                }
+            } finally {
+                csvBytes?.fill(0)
+                clearPendingTransferQr()
+                isSendingTransfer = false
+                transferJob = null
+            }
         }
     }
 
@@ -224,6 +323,11 @@ fun SettingsScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) notificationSettingsRevision += 1
+            if (event == Lifecycle.Event.ON_STOP) {
+                transferJob?.cancel()
+                isSendingTransfer = false
+                clearPendingTransferQr()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -235,6 +339,8 @@ fun SettingsScreen(
             backupPassphraseConfirm = ""
             pendingBackupPassphrase = ""
             restorePassphrase = ""
+            transferJob?.cancel()
+            clearPendingTransferQr()
         }
     }
     val notificationsAvailable = remember(notificationSettingsRevision) {
@@ -466,6 +572,82 @@ fun SettingsScreen(
         }
     }
 
+    if (showWebTransferDisclosure) {
+        MizaniAlertDialog(
+            onDismissRequest = { showWebTransferDisclosure = false },
+            shape = MaterialTheme.shapes.large,
+            title = { Text("Send an analysis copy to the website?") },
+            text = {
+                Text(
+                    "Mizani will send $transferTransactionCount transaction rows" +
+                        (transferDateRange?.let { " ($it)" } ?: "") +
+                        " to the report page at mizani-six.vercel.app. The copy includes date, type, amount, " +
+                        "currency, fee and category. It excludes wallet names, payees, notes, income-source labels, " +
+                        "linked IDs and provider references. The transfer is encrypted for the receiving browser; " +
+                        "the relay can read only ciphertext and expires the transfer after 10 minutes. The website " +
+                        "decrypts the copy in the tab you use and keeps the report in that tab. Only scan a QR code " +
+                        "shown by the Mizani site page you opened yourself. Anyone who sees the QR may interrupt " +
+                        "that temporary session, but cannot decrypt the transfer. Your local ledger is not changed.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = transferTransactionCount in 1..50_000 && !isScanningTransferQr,
+                    onClick = {
+                        showWebTransferDisclosure = false
+                        startTransferQrScan()
+                    },
+                ) { Text(if (isScanningTransferQr) "Opening scanner…" else "Agree and scan QR") }
+            },
+            dismissButton = { TextButton(onClick = { showWebTransferDisclosure = false }) { Text("Cancel") } },
+        )
+    }
+
+    if (showWebTransferConfirmation) {
+        val pairing = pendingTransferQr
+        if (pairing != null) {
+            MizaniAlertDialog(
+                onDismissRequest = {
+                    showWebTransferConfirmation = false
+                    clearPendingTransferQr()
+                },
+                shape = MaterialTheme.shapes.large,
+                title = { Text("Confirm one-time transfer") },
+                text = {
+                    Text(
+                        "Send $transferTransactionCount transaction rows" +
+                            (transferDateRange?.let { " ($it)" } ?: "") +
+                            " to the receiving session at mizani-six.vercel.app? Only continue if this QR code " +
+                            "is displayed in the Mizani report tab you opened and control. The browser will receive " +
+                            "the fields listed on the previous screen; this action cannot be undone after that tab " +
+                            "decrypts the data. The session expires within 10 minutes.",
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = ::sendWebsiteAnalysisCopy) { Text("Send encrypted copy") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showWebTransferConfirmation = false
+                        clearPendingTransferQr()
+                    }) { Text("Cancel") }
+                },
+            )
+        }
+    }
+
+    if (isSendingTransfer) {
+        MizaniAlertDialog(
+            onDismissRequest = { transferJob?.cancel() },
+            shape = MaterialTheme.shapes.large,
+            title = { Text("Sending encrypted analysis copy") },
+            text = { Text("Keep Mizani open while the encrypted transaction rows are sent to the website.") },
+            confirmButton = {
+                TextButton(onClick = { transferJob?.cancel() }) { Text("Cancel transfer") }
+            },
+        )
+    }
+
     if (showPinRequiredForSensitiveAction) {
         MizaniAlertDialog(
             onDismissRequest = { showPinRequiredForSensitiveAction = false },
@@ -473,7 +655,7 @@ fun SettingsScreen(
             title = { Text("Set up a PIN first") },
             text = {
                 Text(
-                    "A 6-digit app PIN is required to confirm exports and encrypted backup creation. " +
+                    "A 6-digit app PIN is required to confirm exports, website transfers and encrypted backup creation. " +
                         "Setting one up also turns on app lock when you reopen Mizani. " +
                         "After setup, choose the action again and confirm with your PIN or enabled biometrics.",
                 )
@@ -883,6 +1065,17 @@ fun SettingsScreen(
                         title = "Download transactions (CSV)",
                         subtitle = "A simple transaction-only file for older analysis tools",
                         onClick = { requestSensitiveAction(SensitiveDataAction.CSV_EXPORT) },
+                    )
+                    MizaniSectionDivider()
+                    MizaniInfoRow(
+                        icon = Icons.Rounded.Share,
+                        title = if (isSendingTransfer) "Sending encrypted copy…" else "Send analysis copy to website",
+                        subtitle = "Pair with a one-time QR code; excludes names, notes and provider references",
+                        onClick = {
+                            if (!isSendingTransfer && !isScanningTransferQr) {
+                                requestSensitiveAction(SensitiveDataAction.WEB_ANALYSIS_TRANSFER)
+                            }
+                        },
                     )
                     MizaniSectionDivider()
                     MizaniInfoRow(

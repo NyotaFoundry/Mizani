@@ -23,10 +23,10 @@ data class LegalDocument(
  * accept the revised document once before opening their ledger.
  */
 object LegalDocuments {
-    const val EFFECTIVE_DATE = "19 November 2026"
-    const val PRIVACY_EFFECTIVE_DATE = "19 November 2026"
-    const val TERMS_VERSION = "2026-11-19-1"
-    const val PRIVACY_VERSION = "2026-11-19-1"
+    const val EFFECTIVE_DATE = "7 December 2026"
+    const val PRIVACY_EFFECTIVE_DATE = "7 December 2026"
+    const val TERMS_VERSION = "2026-12-07-1"
+    const val PRIVACY_VERSION = "2026-12-07-1"
     const val PRIVACY_CONTACT = "paul.ochieng.dev@gmail.com"
     const val PROVIDER_NAME = "Nyota Foundry"
     const val PROVIDER_ADDRESS = "Kampala, Uganda"
@@ -60,9 +60,11 @@ object LegalDocuments {
                     "decisions against your own records and appropriate professional advice.",
             )),
             LegalSection("4. Your information and device", listOf(
-                "Mizani does not keep an online copy of your financial records. They are encrypted and stored " +
-                    "on your device. You are responsible for securing the device and keeping exports and backups " +
-                    "safe. The Privacy Notice explains optional exchange-rate and update checks.",
+                "Mizani does not require an account or provide cloud sync. Your ledger is encrypted and stored " +
+                    "on your device. If you choose the secure website transfer, the app sends a minimized " +
+                    "transaction export encrypted for the paired browser through a temporary relay; the website " +
+                    "report opens in that browser tab. The Privacy Notice explains this optional transfer and " +
+                    "other network requests.",
                 "Mizani uses Android's secure-window setting to block ordinary screenshots, screen recordings, " +
                     "and capture on non-secure displays. This platform control cannot stop a camera or a " +
                     "compromised device, and its behavior depends on Android and the device maker.",
@@ -94,6 +96,14 @@ object LegalDocuments {
                     "with the passphrase you choose; if you lose that passphrase, the backup cannot be restored. " +
                     "Files you save outside Mizani may be copied, backed up, or processed by the destination " +
                     "service under its own terms. The app cannot remove copies outside its private storage.",
+                "If you choose Send to the website for analysis, Mizani creates a temporary CSV containing only " +
+                    "transaction dates, types, amounts, currencies, fees and category names. It excludes wallet " +
+                    "names, payees, notes, income sources, transaction IDs, provider references, schedules, " +
+                    "investments and backups. The app requires your PIN and a separate confirmation before " +
+                    "sending. The paired browser decrypts the file in its current tab; the relay stores only " +
+                    "ciphertext for up to ten minutes and cannot read it. The browser report is held in memory " +
+                    "and can be cleared or closed. This is a one-time transfer, not account sync. See the " +
+                    "Privacy Notice for relay and hosting details.",
                 "Automatic device backup is disabled. Deleting all local data cannot be undone without a " +
                     "backup. Uninstalling Mizani can permanently remove your records. Export a backup first " +
                     "if you want to keep a copy.",
@@ -156,7 +166,8 @@ object LegalDocuments {
                     "None of these reminders sends ledger information off the device. Money check-ins are " +
                     "descriptive prompts, not investment, debt or other financial advice.",
                 "Mizani does not require a name, email address, phone number, bank login, or account. Your " +
-                    "ledger is not used for advertising or usage tracking.",
+                    "ledger is not used for advertising or usage tracking. The optional website transfer is " +
+                    "started by you and does not create an account or keep an online copy of your ledger.",
                 "If you choose Send feedback, Mizani opens your device's email app with your message addressed " +
                     "to the Mizani team. The app does not attach ledger records or send the message itself. " +
                     "Your email provider receives anything you choose to send and controls delivery and spam filtering.",
@@ -177,6 +188,16 @@ object LegalDocuments {
                     "installed modules and device metadata to determine whether a Play release is available and how " +
                     "large it is. Google Play controls the download and installation; Mizani does not send ledger " +
                     "entries or financial details for this check. The update prompt is shown while the app is active.",
+                "When you choose Send to the website for analysis, the Android app sends a minimized transaction " +
+                    "CSV to https://mizani-six.vercel.app through an HTTPS relay. The CSV contains transaction " +
+                    "dates, types, amounts, currencies, fees and category names. It excludes wallet names, payees, " +
+                    "notes, income sources, transaction IDs, provider references and other record types. The phone " +
+                    "encrypts each chunk for the browser key shown in the QR code using authenticated encryption. " +
+                    "The relay receives the session ID, public keys, expiry and encrypted chunks; it cannot decrypt " +
+                    "them. The paired browser decrypts and validates the CSV in the current tab. The relay session " +
+                    "is deleted after a successful transfer or cancellation and otherwise expires after ten minutes. " +
+                    "The hosting and relay providers may process technical request metadata under their own terms. " +
+                    "This transfer happens only after your in-app PIN check and explicit confirmation.",
                 "When you use Send feedback, the email app you choose may process and retain the message under its " +
                     "own terms. The feedback message includes the text you write and basic Mizani and Android " +
                     "version information; it does not include transaction amounts, balances, wallet names, or " +
@@ -189,7 +210,11 @@ object LegalDocuments {
                 "Mizani sets Android's secure-window protection on app screens, dialogs and menus to block " +
                     "ordinary screenshots, screen recordings, and non-secure display capture. Android and device " +
                     "behavior varies; this cannot prevent capture with an external camera or on a compromised device.",
-                "Mizani keeps no online copy of your ledger. Local records remain in the app until you delete all " +
+                "Mizani keeps no online copy of your ledger by default. The optional transfer relay temporarily " +
+                    "stores end-to-end encrypted chunks for up to ten minutes; it has no plaintext export endpoint. " +
+                    "The paired browser, rather than the relay, decrypts the transaction CSV. Check the website " +
+                    "Privacy Notice for details about server retention and hosting providers. Local records remain " +
+                    "in the app until you delete all " +
                     "local data, clear the app’s storage, or uninstall it. Delete all data also clears saved currency " +
                     "rates, settings and reminder schedules. Automatic device backups are disabled. " +
                     "Uninstalling the app or losing access to this phone may make local data unrecoverable.",
@@ -203,16 +228,26 @@ object LegalDocuments {
                     "passphrase you choose. When you save or restore a file, Android’s file picker and any " +
                     "destination service you select may process or store it under their own terms and privacy " +
                     "notice. Mizani cannot delete those external copies for you.",
+                "The optional website transfer sends only transaction dates, types, amounts, currencies, fees and " +
+                    "category names. Your phone encrypts the data for the QR-paired website browser, and the " +
+                    "relay temporarily stores ciphertext for up to ten minutes. The browser decrypts it in memory " +
+                    "to build your report; it does not write the file to browser storage. You can cancel a transfer " +
+                    "before it completes. Closing the tab or losing connectivity may leave encrypted relay data " +
+                    "until its ten-minute expiry. Provider backups or infrastructure retention may outlast that " +
+                    "expiry; see the website Privacy Notice.",
             )),
             LegalSection("7. Other services", listOf(
-                "The provider does not receive or sell an online copy of your ledger, or use it for advertising. " +
+                "The provider does not receive or sell an online copy of your ledger by default, or use it for " +
+                    "advertising. If you deliberately use the secure website transfer, the paired browser receives " +
+                    "the minimized records you chose to send; the relay itself receives only encrypted chunks. " +
                     "External services receive only the information described above or a file you choose to " +
                     "save. The operating system, app marketplace, and network providers may process " +
                     "technical information under their own terms. Feedback sent through your email provider is " +
                     "not a copy of the Mizani ledger; avoid including financial details in it.",
             )),
             LegalSection("8. Your choices and privacy rights", listOf(
-                "You can view and correct entries in the app, export your ledger from Settings, and delete local " +
+                "You can view and correct entries in the app, export your ledger from Settings, use or cancel the " +
+                    "optional secure website transfer, and delete local " +
                     "data from Settings. Deletion does not remove exports or backups already saved elsewhere. " +
                     "Currency-rate requests happen only when you convert a foreign-currency transaction or a " +
                     "commitment target. Update " +

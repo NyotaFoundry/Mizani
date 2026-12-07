@@ -1,7 +1,8 @@
 # Mizani website
 
-This folder contains a standalone Angular website for the Mizani Android app and a browser-local
-report page. It is not part of the Android Gradle build and has no server or account system.
+This folder contains a standalone Angular website for the Mizani Android app, a browser-local
+report page, and one Vercel function for the optional encrypted QR transfer. It is not part of the
+Android Gradle build and has no account system or cloud ledger sync.
 
 ## Requirements
 
@@ -39,7 +40,8 @@ npm run build
 
 The static application is emitted under `dist/mizani-website/browser`. Vercel uses the build,
 output directory, SPA rewrite, and response security headers in `vercel.json`. The Content Security
-Policy intentionally keeps `connect-src 'none'`: the site makes no application network requests.
+Policy allows `connect-src 'self'` only for the QR transfer API. Manual file reports, the sample
+report, calculations, and the optional on-device Chrome AI note do not send report data.
 Angular inserts runtime style elements, so `style-src 'unsafe-inline'` is required; scripts remain
 same-origin. Do not add a CDN, provider endpoint, analytics script, or external font without a
 security and privacy review.
@@ -55,9 +57,10 @@ chosen, add matching canonical URLs, `og:url`, and a sitemap before launch.
 Import this repository as a Vercel project and set **Root Directory** to `website`. Vercel reads
 `website/vercel.json` from that project root. The file specifies Angular, `npm run build`,
 `dist/mizani-website/browser`, route rewrites for Angular Router, and security response headers.
-`package.json` selects Node 24.x, which Vercel currently uses by default. Leave dependency
-installation on Vercel's automatic npm detection. There is no environment variable or secret to
-configure.
+`package.json` selects Node 24.x. Leave dependency installation on Vercel's automatic npm detection.
+The optional transfer endpoint requires an isolated Upstash Redis database and server-only
+`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` variables. See [`api/README.md`](api/README.md).
+Without them, relay requests fail closed with HTTP 503; manual file import remains available.
 
 Before assigning the production domain, deploy a Preview and confirm:
 
@@ -66,6 +69,11 @@ Before assigning the production domain, deploy a Preview and confirm:
 - The pages return the configured Content Security Policy and HSTS headers, and the browser reports
   no blocked application resources.
 - The report still works without network calls after the page is loaded.
+- A Preview deployment with an isolated Redis database can complete create, upload, receive, and
+  consume flows. Never point tests at a production Redis database.
+- Request bodies and authorization headers are not logged; the configured Vercel WAF rate limit is
+  active; and provider backup and retention settings have been reviewed.
+- The origin in `src/app/services/transfer-crypto.ts` matches the deployed website host.
 - The Android download link resolves to the intended public or testing listing in the target markets.
 
 Vercel previews and deployments can be rolled back by promoting a previous successful deployment in
@@ -98,13 +106,29 @@ then explicitly generates the note. The model receives only the currency, accept
 summary totals and up to six monthly net expense totals with month labels. It receives no CSV rows,
 category labels or report questions. The note remains in page memory and is removed when the user
 withdraws consent, clears the report, changes currency or leaves the page. The site does not start
-a model download or offer external provider connections, subscriptions, or API-key entry.
+a model download or offer external provider connections, subscription linking, or API-key entry.
+
+## Optional QR transfer
+
+On HTTPS at the approved Mizani website origin, a user can pair Android with the open report tab
+using a one-time QR code. The app confirms the minimized export and encrypts it to the browser's
+ephemeral P-256 public key with HKDF-SHA-256 and AES-256-GCM. The browser keeps the private key in
+tab memory, fetches and authenticates every chunk, and imports only after row validation. The
+same-origin Vercel API and Upstash store relay ciphertext for up to ten minutes; successful
+transfer or cancellation requests deletion. Provider backups may last longer. This transfer does
+not create an account or sync the ledger. Scan only a QR displayed by the official website opened
+by the user. The relay does not perform AI analysis.
+
+This source tree has no production Vercel or Upstash credentials and does not enable a live relay
+by itself. Before enabling the route, configure a dedicated Upstash database, verify request-body
+and authorization-header redaction, configure Vercel WAF rate limits, review provider backup
+retention, and run a complete transfer against an isolated Preview environment.
 
 ## Legal pages
 
 - [Website Terms](src/app/pages/terms-page.component.ts) are available at `/terms`.
 - [Website Privacy Notice](src/app/pages/privacy-page.component.ts) is available at `/privacy`.
 
-These website notices are separate from the Android app's in-app legal documents. The planned host is
-Vercel; review its privacy notice, project logging settings, and applicable legal requirements before
-public launch or any change to data flows.
+These website notices are separate from the Android app's in-app legal documents. Review Vercel
+privacy and logging/WAF settings, Upstash retention, and applicable legal requirements before
+enabling the relay in production or changing data flows.
