@@ -1,0 +1,4 @@
+# ML Kit discovers these component registrars by class name from merged manifest metadata.
+# Preserve their constructors and component methods for reflective instantiation after R8.
+-keep class com.google.mlkit.common.internal.CommonComponentRegistrar { *; }
+-keep class com.google.mlkit.vision.common.internal.VisionCommonRegistrar { *; }

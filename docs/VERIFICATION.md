@@ -2,6 +2,32 @@
 
 ## Automated verification
 
+### Release export crash and QR scanner regression (2026-12-07)
+
+The optimized release crash occurred because `SettingsScreen` eagerly created the Google Code
+Scanner while composing the export screen. R8 had removed ML Kit's no-argument constructors for
+the manifest-discovered common component registrars. The app now creates the scanner only after
+the user agrees to scan, catches synchronous scanner startup failures, and keeps both registrar
+classes and their members in optimized releases.
+
+Verified with:
+
+```powershell
+.\gradlew.bat --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+.\gradlew.bat --no-daemon --console=plain :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=com.mizani.money.BackupRestoreTest'
+.\gradlew.bat --no-daemon --console=plain :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=com.mizani.money.AppearanceAndSecurityEndToEndTest'
+```
+
+The build passed. `BackupRestoreTest` passed both encrypted backup round-trip and legacy backup
+compatibility checks. `AppearanceAndSecurityEndToEndTest` passed all four tests on the disposable
+API 36.1 emulator after one initial PIN-setup wait timed out; the isolated case and full class both
+passed on retry. A locally QA-signed optimized release APK opened More → Export or back up data,
+remained running, and opened the Google scanner after the transfer disclosure and PIN confirmation.
+The scanner showed its “Scan code” screen with no Mizani crash. The QA APK used the local debug key,
+not the Play signing key. No website QR session was paired in this run, and the backup file picker
+write was not completed end to end; backup encryption and restore were covered by the instrumentation
+round-trip test.
+
 ### Secure website transfer and Android regression run (2026-12-07)
 
 The phone-to-website transfer is covered at the contract level with a fake relay store: the browser

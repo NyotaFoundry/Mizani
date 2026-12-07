@@ -6,6 +6,14 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-07
+
+### Fixed
+
+- Keep ML Kit's reflectively discovered component registrars in optimized releases and initialize
+  the QR scanner only when the user starts a scan, preventing the export and backup screen from
+  crashing in release builds.
+
 ## [1.14.0] - 2026-12-07
 
 ### Added

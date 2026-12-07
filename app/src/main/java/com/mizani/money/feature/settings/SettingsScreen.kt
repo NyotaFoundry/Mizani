@@ -200,15 +200,6 @@ fun SettingsScreen(
     var notificationSettingsRevision by remember { mutableStateOf(0) }
     var pendingNotificationEnable by rememberSaveable { mutableStateOf("daily") }
     val transferClient = remember { AnalysisTransferClient() }
-    val scannerOptions = remember {
-        GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-            .build()
-    }
-    val qrScanner = remember(context, scannerOptions) {
-        GmsBarcodeScanning.getClient(context, scannerOptions)
-    }
-
     fun requestSensitiveAction(action: SensitiveDataAction) {
         error = null
         if (!settings.hasPin) {
@@ -242,36 +233,45 @@ fun SettingsScreen(
     }
 
     fun startTransferQrScan() {
+        if (isScanningTransferQr) return
         isScanningTransferQr = true
-        qrScanner.startScan()
-            .addOnSuccessListener { barcode ->
-                isScanningTransferQr = false
-                val raw = barcode.rawValue
-                if (raw.isNullOrBlank()) {
-                    error = "That QR code could not be read. Try again with a new code from the report page."
-                } else {
-                    scope.launch {
-                        var parsed: TransferQrPayload? = null
-                        try {
-                            parsed = TransferQrPayload.parse(raw)
-                            transferClient.verifyPairing(parsed)
-                            pendingTransferQr = parsed
-                            showWebTransferConfirmation = true
-                            error = null
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            parsed?.webPublicKey?.fill(0)
-                            error = "That QR code is invalid, expired, or not an active Mizani website session. No data was sent."
+        try {
+            val scannerOptions = GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .build()
+            GmsBarcodeScanning.getClient(context, scannerOptions).startScan()
+                .addOnSuccessListener { barcode ->
+                    isScanningTransferQr = false
+                    val raw = barcode.rawValue
+                    if (raw.isNullOrBlank()) {
+                        error = "That QR code could not be read. Try again with a new code from the report page."
+                    } else {
+                        scope.launch {
+                            var parsed: TransferQrPayload? = null
+                            try {
+                                parsed = TransferQrPayload.parse(raw)
+                                transferClient.verifyPairing(parsed)
+                                pendingTransferQr = parsed
+                                showWebTransferConfirmation = true
+                                error = null
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                parsed?.webPublicKey?.fill(0)
+                                error = "That QR code is invalid, expired, or not an active Mizani website session. No data was sent."
+                            }
                         }
                     }
                 }
-            }
-            .addOnCanceledListener { isScanningTransferQr = false }
-            .addOnFailureListener {
-                isScanningTransferQr = false
-                error = "The QR scanner could not start. Connect to the internet and make sure Google Play services is available, then try again."
-            }
+                .addOnCanceledListener { isScanningTransferQr = false }
+                .addOnFailureListener {
+                    isScanningTransferQr = false
+                    error = "The QR scanner could not start. Connect to the internet and make sure Google Play services is available, then try again."
+                }
+        } catch (_: Exception) {
+            isScanningTransferQr = false
+            error = "The QR scanner could not start. Connect to the internet and make sure Google Play services is available, then try again."
+        }
     }
 
     fun sendWebsiteAnalysisCopy() {

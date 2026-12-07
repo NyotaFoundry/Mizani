@@ -80,10 +80,8 @@ android {
                 logger.warn("Release APK will be unsigned; configure all four MIZANI_RELEASE_* Gradle properties before distribution.")
             }
             // R8 code shrinking + resource optimization enabled (AGP 9.3+ DSL).
-            // Default Android keep rules were sufficient — Room (KSP), SQLCipher,
-            // and MPAndroidChart all kept the code they need with no app-side rules.
-            // If a future dependency breaks under shrinking, add keep rules in
-            // src/release/keepRules/*.keep and re-run :app:assembleRelease.
+            // App-specific rules for ML Kit's manifest-discovered component registrars live in
+            // src/release/keepRules/*.keep; retain them when changing scanner dependencies.
             optimization {
                 enable = true
             }
