@@ -595,6 +595,15 @@ AAB was built but `jarsigner -verify` reported `jar is unsigned`; it was removed
 The 56-method emulator suite above ran before the version-only bump, and the four-test focused
 security/QR-consent class was rerun after the latest UI-copy change, also before the version bump.
 
+After the version bump, the 1.14.0 debug app and test APK were installed on a fresh disposable
+emulator user (user 12), and all 19 instrumentation classes were run sequentially. The run covered
+56 unique test methods; one wallet reconciliation UI assertion timed out once, then the entire
+`WalletBalancePrivacyEndToEndTest` class passed on an isolated retry (3/3). The other 18 classes
+passed on their first run, including reminders, imports, backups, migrations, app lock, navigation,
+investments, and the 10,000-row performance test. User 12 was removed after the run and user 0 was
+left intact. This does not verify a real QR scan: Google Play services still cannot download its
+barcode UI module in the emulator environment.
+
 The requested release version is now `1.14.0` (`versionCode 1014000`). This version bump does not
 make the app ready for production submission: the live QR integration is still unverified. Do not
 submit a production release until the website and relay are deployed to an isolated Preview
