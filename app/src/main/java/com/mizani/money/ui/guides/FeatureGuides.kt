@@ -242,13 +242,15 @@ fun Modifier.guideTarget(targetId: String): Modifier = composed {
         this
             .bringIntoViewRequester(bringIntoViewRequester)
             .onGloballyPositioned { coordinates: LayoutCoordinates ->
+                // A measured target can be fully clipped by its scroll container. It must
+                // still request scrolling, even though it cannot report a spotlight yet.
+                if (coordinates.size.width > 0 && coordinates.size.height > 0) isPlaced = true
                 val bounds = coordinates.boundsInRoot()
                 // During Navigation transitions a retained destination can briefly report a
                 // zero-sized layout. Never let that transient value erase a valid highlight.
                 if (bounds.isEmpty) return@onGloballyPositioned
                 lastBoundsInRoot = bounds
                 reporter(targetId, bounds)
-                if (!isPlaced) isPlaced = true
             }
             .testTag("guide-target-$targetId")
     }
@@ -280,13 +282,14 @@ fun GuidedTourOverlay(
     val targetTop = remember(guide.id) { Animatable(localTarget?.top ?: 0f) }
     val targetWidth = remember(guide.id) { Animatable(localTarget?.width ?: 0f) }
     val targetHeight = remember(guide.id) { Animatable(localTarget?.height ?: 0f) }
-    LaunchedEffect(localTarget) {
+    val duration = com.mizani.money.ui.theme.LocalMotion.current.transitionMillis
+    LaunchedEffect(localTarget, duration) {
         val target = localTarget ?: return@LaunchedEffect
         coroutineScope {
-            launch { targetLeft.animateTo(target.left, tween(durationMillis = 220)) }
-            launch { targetTop.animateTo(target.top, tween(durationMillis = 220)) }
-            launch { targetWidth.animateTo(target.width, tween(durationMillis = 220)) }
-            launch { targetHeight.animateTo(target.height, tween(durationMillis = 220)) }
+            launch { targetLeft.animateTo(target.left, tween(durationMillis = duration)) }
+            launch { targetTop.animateTo(target.top, tween(durationMillis = duration)) }
+            launch { targetWidth.animateTo(target.width, tween(durationMillis = duration)) }
+            launch { targetHeight.animateTo(target.height, tween(durationMillis = duration)) }
         }
     }
     val animatedTarget = localTarget?.let {

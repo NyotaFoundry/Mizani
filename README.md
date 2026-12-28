@@ -22,6 +22,8 @@ The repository also includes an Angular promotional site and report workspace in
 
 ## What you can do
 
+Long-press the Android launcher icon and choose **Add expense** to start with a blank amount. Check the suggested wallet and category before saving. Undo is available briefly after a new manual expense. Settings includes Auto, Full, Reduced and Off motion options.
+
 - **Track money in and out.** Record income and expenses, with transfers, refunds and balance
   adjustments for a more accurate ledger.
 - **Import mobile money confirmations.** Paste or share a confirmation from MTN MoMo, Airtel

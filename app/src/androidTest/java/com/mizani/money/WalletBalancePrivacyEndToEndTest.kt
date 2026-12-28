@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -89,11 +90,11 @@ class WalletBalancePrivacyEndToEndTest {
         compose.onNodeWithText("Private wallet label").assertExists()
         compose.onAllNodesWithContentDescription("Balance hidden").assertCountEquals(1)
 
-        compose.onNodeWithContentDescription("Set up an app PIN to view wallet balances").performClick()
+        compose.onNodeWithContentDescription("Set up an app PIN to view wallet balances").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText("Set up app lock").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Set up app lock").performClick()
+        compose.onNodeWithText("Set up app lock").performScrollTo().performClick()
         enterPin("123456")
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText("Confirm your PIN").fetchSemanticsNodes().isNotEmpty()
@@ -117,7 +118,7 @@ class WalletBalancePrivacyEndToEndTest {
 
         compose.onNodeWithContentDescription(
             "Show wallet balances; confirm with your app PIN or enabled biometrics",
-        ).performClick()
+        ).performScrollTo().performClick()
         compose.onNodeWithText("Confirm your identity").assertExists()
         enterPin("123456")
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -125,7 +126,7 @@ class WalletBalancePrivacyEndToEndTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNodeWithText("See all").performClick()
+        compose.onNodeWithText("See all").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText("Wallets").fetchSemanticsNodes().isNotEmpty()
         }
@@ -151,11 +152,11 @@ class WalletBalancePrivacyEndToEndTest {
             compose.onAllNodesWithText("Your wallets").fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNodeWithContentDescription("Set up an app PIN to view wallet balances").performClick()
+        compose.onNodeWithContentDescription("Set up an app PIN to view wallet balances").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText("Set up app lock").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Set up app lock").performClick()
+        compose.onNodeWithText("Set up app lock").performScrollTo().performClick()
         enterPin("123456")
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText("Confirm your PIN").fetchSemanticsNodes().isNotEmpty()

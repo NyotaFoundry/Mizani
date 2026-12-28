@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- 59 device tests in 20 separate classes passed in airplane mode on the isolated 360 dp profile. After lint and legal copy fixes, 8 focused tests and the upgrade check passed again. The offline Gradle build passed with 252 host tests, both minified APKs, unsigned AAB, 0 lint errors and 23 warnings. [macOS CI](https://github.com/NyotaFoundry/Mizani/actions/runs/52340270856) passed on retry.
+
 - Pinned a stable ID for the new savings group expense category. Shared tests and the debug build passed. Draft [#20](https://github.com/NyotaFoundry/Mizani/pull/20) passed Android CI. Its first Apple job never acquired a hosted runner. A new push retries both checks.
 
 - iOS preview has adaptive colors, motion settings, amount focus, double-submit protection and a Mac test matrix. Shared tests passed locally. macOS compilation, device checks and Swift package tests remain separate gates.

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -68,7 +69,7 @@ class FeedbackEndToEndTest {
     @Test
     fun feedbackIsReachableFromMoreAndValidatesEmptyMessage() {
         compose.onAllNodesWithText("More").onLast().performClick()
-        compose.onNodeWithText("Send feedback").performClick()
+        compose.onNodeWithText("Send feedback").performScrollTo().performClick()
         compose.onNodeWithText("Help shape Mizani").assertExists()
         compose.onNodeWithText(
             "Tell us what is working, what could be clearer, or where you got stuck. " +
@@ -77,7 +78,7 @@ class FeedbackEndToEndTest {
         assertTrue(
             compose.onAllNodesWithText(FeedbackComposer.OFFICIAL_EMAIL).fetchSemanticsNodes().isEmpty(),
         )
-        compose.onNodeWithText("Open email app").assertIsEnabled().performClick()
+        compose.onNodeWithText("Open email app").performScrollTo().assertIsEnabled().performClick()
         compose.onNodeWithText("Write a few words so we know how to help.").assertExists()
 
         compose.onNodeWithText("Your feedback").performTextInput("The feedback form is easy to find.")

@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import com.mizani.money.core.model.CountryPacks
 import com.mizani.money.core.model.ColorTheme
 import com.mizani.money.core.model.DarkThemeStyle
+import com.mizani.money.core.model.MotionMode
 import com.mizani.money.core.model.ThemeMode
 import com.mizani.money.R
 import com.mizani.money.core.time.DateText
@@ -1242,6 +1243,34 @@ fun SettingsScreen(
                     )
                 }
 
+                Spacer(Modifier.height(Spacing.md))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(Modifier.height(Spacing.md))
+                Text(stringResource(R.string.motion_title), style = MaterialTheme.typography.titleSmall)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    MotionMode.entries.forEach { mode ->
+                        val label = when (mode) {
+                            MotionMode.AUTO -> R.string.motion_auto
+                            MotionMode.FULL -> R.string.motion_full
+                            MotionMode.REDUCED -> R.string.motion_reduced
+                            MotionMode.OFF -> R.string.motion_off
+                        }
+                        FilterChip(
+                            selected = settings.motionMode == mode,
+                            onClick = { scope.launch { vm.settingsRepository.setMotionMode(mode) } },
+                            label = { Text(stringResource(label)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.motion_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Spacer(Modifier.height(Spacing.md))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(Spacing.md))

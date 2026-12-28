@@ -1,8 +1,3 @@
 <resources>
     <color name="mizani_icon_background">#102A32</color>
-    <color name="mizani_primary">#087F72</color>
-    <color name="mizani_ink">#102A32</color>
-    <color name="mizani_mint">#76D7C2</color>
-    <color name="mizani_gold">#E8BF6A</color>
-    <color name="mizani_background">#F7FAF8</color>
 </resources>

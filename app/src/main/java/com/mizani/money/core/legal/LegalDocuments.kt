@@ -23,9 +23,9 @@ data class LegalDocument(
  * accept the revised document once before opening their ledger.
  */
 object LegalDocuments {
-    const val EFFECTIVE_DATE = "7 December 2026"
+    const val EFFECTIVE_DATE = "28 December 2026"
     const val PRIVACY_EFFECTIVE_DATE = "28 December 2026"
-    const val TERMS_VERSION = "2026-12-07-1"
+    const val TERMS_VERSION = "2026-12-28-1"
     const val PRIVACY_VERSION = "2026-12-28-1"
     const val PRIVACY_CONTACT = "paul.ochieng.dev@gmail.com"
     const val PROVIDER_NAME = "Nyota Foundry"
@@ -99,7 +99,7 @@ object LegalDocuments {
                 "If you choose Send to the website for analysis, Mizani creates a temporary CSV containing only " +
                     "transaction dates, types, amounts, currencies, fees and category names. It excludes wallet " +
                     "names, payees, notes, income sources, transaction IDs, provider references, schedules, " +
-                    "investments and backups. The app requires your PIN and a separate confirmation before " +
+                    "investments and backups. Set up an app PIN first. Confirm with your PIN or enabled biometrics, then confirm again before " +
                     "sending. The paired browser decrypts the file in its current tab; the relay stores only " +
                     "ciphertext for up to ten minutes and cannot read it. The browser report is held in memory " +
                     "and can be cleared or closed. This is a one-time transfer, not account sync. See the " +
@@ -197,7 +197,7 @@ object LegalDocuments {
                     "them. The paired browser decrypts and validates the CSV in the current tab. The relay session " +
                     "is deleted after a successful transfer or cancellation and otherwise expires after ten minutes. " +
                     "The hosting and relay providers may process technical request metadata under their own terms. " +
-                    "This transfer happens only after your in-app PIN check and explicit confirmation.",
+                    "Set up an app PIN first. Confirm with your PIN or enabled biometrics, then explicitly approve the transfer.",
                 "When you use Send feedback, the email app you choose may process and retain the message under its " +
                     "own terms. The feedback message includes the text you write and basic Mizani and Android " +
                     "version information; it does not include transaction amounts, balances, wallet names, or " +

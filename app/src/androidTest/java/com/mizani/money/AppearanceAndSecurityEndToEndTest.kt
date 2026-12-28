@@ -85,14 +85,14 @@ class AppearanceAndSecurityEndToEndTest {
             }
         }
         DarkThemeStyle.entries.forEach { style ->
-            compose.onNodeWithText(style.label).performClick()
+            compose.onNodeWithText(style.label).performScrollTo().performClick()
             compose.waitUntil(timeoutMillis = 5_000) {
                 runBlocking { app.container.settingsRepository.settings.first().darkThemeStyle == style }
             }
         }
 
-        compose.onNodeWithText(ThemeMode.DARK.label).performClick()
-        compose.onNodeWithText(DarkThemeStyle.WARM_SLATE.label).performClick()
+        compose.onNodeWithText(ThemeMode.DARK.label).performScrollTo().performClick()
+        compose.onNodeWithText(DarkThemeStyle.WARM_SLATE.label).performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             runBlocking {
                 val settings = app.container.settingsRepository.settings.first()
@@ -115,7 +115,8 @@ class AppearanceAndSecurityEndToEndTest {
     @Test
     fun appAndBudgetSharingActionsAreAbsent() {
         compose.onAllNodesWithText("More").onLast().performClick()
-        compose.onNodeWithText("About and privacy").performClick()
+        compose.onNodeWithText("About and privacy").performScrollTo().performClick()
+        compose.onNodeWithText("Privacy Notice").assertExists()
         compose.onNodeWithText("Share Mizani").assertDoesNotExist()
 
         compose.onNodeWithContentDescription("Back").performClick()

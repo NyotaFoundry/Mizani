@@ -7,12 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -114,6 +108,7 @@ class MainActivity : FragmentActivity() {
         // Financial records must not appear in screenshots, screen recordings, or recents previews.
         setSecureWindow()
         enableEdgeToEdge()
+        if (savedInstanceState == null) consumeExpenseShortcut(intent)
         consumeSharedText(intent)
         setContent {
             val state by appViewModel.uiState.collectAsStateWithLifecycle()
@@ -133,6 +128,7 @@ class MainActivity : FragmentActivity() {
                 colorTheme = state.settings.colorTheme,
                 customAccentColorHex = state.settings.customAccentColorHex,
                 darkThemeStyle = state.settings.darkThemeStyle,
+                motionMode = state.settings.motionMode,
             ) {
                 MizaniRoot(
                     vm = appViewModel,
@@ -160,7 +156,13 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(Intent(this, MainActivity::class.java))
+        consumeExpenseShortcut(intent)
         consumeSharedText(intent)
+    }
+
+    private fun consumeExpenseShortcut(intent: Intent) {
+        // Only request a blank form. Never trust fields from a launcher or bypass the lock.
+        if (intent.action == "com.mizani.money.ADD_EXPENSE") appViewModel.requestExpenseEntry()
     }
 
     internal fun consumeSharedText(incoming: Intent?) {
@@ -369,35 +371,7 @@ private fun StartupErrorScreen(onRetry: () -> Unit) {
 
 @Composable
 internal fun SplashScreen() {
-    // Stay visible only while storage initializes; never delay app entry for the animation.
-    val transition = rememberInfiniteTransition(label = "splash-rings")
-    val firstRing by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "splash-ring-one",
-    )
-    val secondRing by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, delayMillis = 600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "splash-ring-two",
-    )
-    val thirdRing by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, delayMillis = 1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "splash-ring-three",
-    )
+    // Storage controls visibility. Static rings need no redraw loop on slower phones.
     val ringColor = MaterialTheme.colorScheme.primary
     val brandName = stringResource(R.string.app_name)
 
@@ -415,7 +389,7 @@ internal fun SplashScreen() {
                 val baseRadius = 50.dp.toPx()
                 val expansion = 65.dp.toPx()
                 val ringStroke = Stroke(width = 1.5.dp.toPx())
-                listOf(firstRing, secondRing, thirdRing).forEach { progress ->
+                listOf(0.12f, 0.48f, 0.84f).forEach { progress ->
                     drawCircle(
                         color = ringColor.copy(alpha = 0.28f * (1f - progress)),
                         radius = baseRadius + expansion * progress,

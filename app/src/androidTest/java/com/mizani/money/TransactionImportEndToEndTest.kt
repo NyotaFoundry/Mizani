@@ -3,7 +3,6 @@ package com.mizani.money
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -104,6 +103,7 @@ class TransactionImportEndToEndTest {
             compose.onAllNodesWithText("Review imported transaction").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Suggested from MTN MoMo", substring = true).assertExists()
+        compose.onNodeWithText("Fee · UGX 500").assertExists()
         compose.onNodeWithText("Confirm what this receipt represents", substring = true).assertExists()
 
         compose.onNodeWithText("Save income").performClick()
@@ -113,7 +113,7 @@ class TransactionImportEndToEndTest {
         compose.onNodeWithText("Save income").assertIsEnabled()
         compose.onNodeWithText("Save income").performClick()
 
-        // Saving shows a short success celebration before the import-review destination pops.
+        compose.onNodeWithText("Undo").assertDoesNotExist()
         // Wait for the destination to leave the composition so ActivityScenario teardown never
         // races Navigation Compose's back-stack lifecycle transition.
         compose.waitUntil(timeoutMillis = 10_000) {
@@ -122,9 +122,7 @@ class TransactionImportEndToEndTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText("Activity").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithContentDescription("Saved").fetchSemanticsNodes().isEmpty()
-        }
+        compose.onNodeWithText("Review imported transaction").assertDoesNotExist()
         compose.onAllNodesWithText("Home").onFirst().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText("Record activity").fetchSemanticsNodes().isNotEmpty()

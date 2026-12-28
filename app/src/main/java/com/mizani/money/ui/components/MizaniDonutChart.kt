@@ -76,6 +76,7 @@ fun MizaniDonutChart(
 
     // Stable key of the current data so the entrance animation runs once per data
     // change instead of on every recomposition (theme change, parent refresh, ...).
+    val duration = com.mizani.money.ui.theme.LocalMotion.current.transitionMillis
     val animationGuard = remember { DonutAnimationGuard() }
     val dataKey = positive.joinToString("|") { "${it.categoryId}:${it.amountMinor}:${it.colorHex}" }
 
@@ -150,7 +151,7 @@ fun MizaniDonutChart(
                         dataSet.setDrawValues(false)
                         chart.data = PieData(dataSet)
                         animationGuard.lastKey = dataKey
-                        chart.animateY(700, Easing.EaseOutCubic)
+                        if (duration > 0) chart.animateY(duration, Easing.EaseOutCubic)
                         chart.invalidate()
                     }
                 },

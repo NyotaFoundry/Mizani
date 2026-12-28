@@ -15,6 +15,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import com.mizani.money.core.model.ColorTheme
 import com.mizani.money.core.model.DarkThemeStyle
+import com.mizani.money.core.model.MotionMode
 import com.mizani.money.core.model.ThemeMode
 
 // The default uses the official Mizani brand kit. User-selected palettes change only the primary
@@ -268,6 +269,7 @@ fun MizaniTheme(
     colorTheme: ColorTheme = ColorTheme.MIZANI,
     customAccentColorHex: String? = null,
     darkThemeStyle: DarkThemeStyle = DarkThemeStyle.DEFAULT,
+    motionMode: MotionMode = MotionMode.AUTO,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -320,7 +322,10 @@ fun MizaniTheme(
             }
         }
     }
-    CompositionLocalProvider(LocalMizaniThemeTokens provides themeTokens) {
+    CompositionLocalProvider(
+        LocalMizaniThemeTokens provides themeTokens,
+        LocalMotion provides rememberMotion(motionMode),
+    ) {
         MaterialTheme(
             colorScheme = colors,
             typography = MizaniTypography,

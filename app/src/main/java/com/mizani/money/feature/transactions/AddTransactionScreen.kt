@@ -61,6 +61,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -87,7 +89,12 @@ import com.mizani.money.ui.AppUiState
 import com.mizani.money.ui.AppViewModel
 import com.mizani.money.ui.components.DateField
 import com.mizani.money.ui.components.EmptyState
-import com.mizani.money.ui.components.MizaniCelebration
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.mizani.money.ui.theme.pressScale
 import com.mizani.money.ui.components.MizaniAmountField
 import com.mizani.money.ui.components.MizaniConfirmDialog
 import com.mizani.money.ui.components.MizaniCurrencyPicker
@@ -115,6 +122,7 @@ fun AddTransactionScreen(
     initialTransactionId: String?,
     initialType: TransactionType = TransactionType.EXPENSE,
     importCandidate: ImportedTransactionCandidate? = null,
+    onSaved: (undoId: String?) -> Unit,
     onDone: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -179,6 +187,13 @@ fun AddTransactionScreen(
         } ?: importCandidate?.takeIf { it.feeMinor > 0L }
             ?.let { MoneyFormat.toInput(it.feeMinor, Currencies.byCode(it.currencyCode)) }.orEmpty())
     }
+    val lastExpense = remember(snapshot.transactions, wallets, initialType, importCandidate, initialTransactionId) {
+        if (initialType == TransactionType.EXPENSE && initialTransactionId == null && importCandidate == null) {
+            snapshot.transactions.asSequence()
+                .filter { it.type == TransactionType.EXPENSE && it.deletedAt == null }
+                .maxByOrNull { it.createdAt }
+        } else null
+    }
     var walletId by rememberSaveable(existing?.id, importCandidate?.reference) {
         mutableStateOf(
             existing?.walletId ?: importCandidate?.let { candidate ->
@@ -189,7 +204,7 @@ fun AddTransactionScreen(
                         else -> false
                     }
                 }?.id ?: wallets.firstOrNull { it.type == WalletType.MOBILE_MONEY }?.id
-            } ?: wallets.firstOrNull()?.id,
+            } ?: wallets.firstOrNull { it.id == lastExpense?.walletId }?.id ?: wallets.firstOrNull()?.id,
         )
     }
     var toWalletId by rememberSaveable(existing?.id, importCandidate?.reference) {
@@ -203,11 +218,15 @@ fun AddTransactionScreen(
                 // a transfer, a reimbursement or a gift. Require an explicit choice
                 // during import review instead of silently assigning the first income.
                 importCandidate?.type == TransactionType.INCOME -> null
-                else -> snapshot.transactions.firstOrNull {
-                    it.type == if (type == TransactionType.INCOME) TransactionType.INCOME else TransactionType.EXPENSE
-                }?.categoryId ?: snapshot.activeCategories.firstOrNull {
-                    it.type == if (type == TransactionType.INCOME) CategoryType.INCOME else CategoryType.EXPENSE
-                }?.id
+                else -> {
+                    val categoryType = if (type == TransactionType.INCOME) CategoryType.INCOME else CategoryType.EXPENSE
+                    val active = snapshot.activeCategories.filter { it.type == categoryType }
+                    val recent = lastExpense ?: snapshot.transactions.firstOrNull {
+                        it.deletedAt == null &&
+                            it.type == if (type == TransactionType.INCOME) TransactionType.INCOME else TransactionType.EXPENSE
+                    }
+                    active.firstOrNull { it.id == recent?.categoryId }?.id ?: active.firstOrNull()?.id
+                }
             },
         )
     }
@@ -237,7 +256,14 @@ fun AddTransactionScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
-    var showCelebration by remember { mutableStateOf(false) }
+    val amountFocus = remember { FocusRequester() }
+    val saveInteraction = remember { MutableInteractionSource() }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) {
+        if (initialTransactionId == null && importCandidate == null && wallets.isNotEmpty() && amountText.isEmpty()) {
+            amountFocus.requestFocus()
+        }
+    }
     // Advanced types stay collapsed; reveal them only on demand, or when editing one.
     var showAdvancedTypes by rememberSaveable(existing?.id) {
         mutableStateOf(
@@ -317,7 +343,7 @@ fun AddTransactionScreen(
     val recentCategoryIds = remember(snapshot.transactions, type) {
         snapshot.transactions
             .asSequence()
-            .filter { it.type == type || (type == TransactionType.REFUND && it.type == TransactionType.EXPENSE) }
+            .filter { it.deletedAt == null && (it.type == type || (type == TransactionType.REFUND && it.type == TransactionType.EXPENSE)) }
             .mapNotNull { it.categoryId }
             .distinct()
             .take(6)
@@ -416,10 +442,13 @@ fun AddTransactionScreen(
             // Room's withTransaction resumes on its TransactionExecutor thread; hop back to the
             // main thread before touching UI state or navigating (popBackStack must be main-thread).
             withContext(Dispatchers.Main) {
-                result.onSuccess {
-                    // Keep saving = true until the celebration overlay finishes (its
-                    // onDone navigates away) so a double-tap cannot save twice.
-                    showCelebration = true
+                result.onSuccess { id ->
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    val undoId = id.takeIf {
+                        initialTransactionId == null && importCandidate == null && draft.type == TransactionType.EXPENSE
+                    }
+                    onDone()
+                    onSaved(undoId)
                 }.onFailure {
                     saving = false
                     error = it.message ?: "Could not save this transaction"
@@ -484,6 +513,172 @@ fun AddTransactionScreen(
                     onAction = onBack,
                 )
                 return@Column
+            }
+
+            val quickAddSteps = if (entryCurrency.minorUnits == 0) {
+                listOf(1_000L, 5_000L, 10_000L)
+            } else {
+                listOf(10L, 50L, 100L).map { it * entryCurrency.scaleFactor }
+            }
+            val amountWallet = wallets.firstOrNull { it.id == walletId }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(Brush.linearGradient(listOf(themeTokens.heroStart, themeTokens.heroEnd)))
+                    .padding(20.dp),
+            ) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            when (type) {
+                                TransactionType.TRANSFER -> "Amount to move"
+                                TransactionType.REFUND -> "Refund amount"
+                                TransactionType.ADJUSTMENT -> "Balance adjustment"
+                                else -> "Amount"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Surface(
+                            color = Color.White.copy(alpha = 0.12f),
+                            shape = CircleShape,
+                        ) {
+                            Text(
+                                type.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(Spacing.sm))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            entryCurrency.symbol,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                        )
+                        Spacer(Modifier.width(Spacing.sm))
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (amountText.isEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        "0",
+                                        style = MaterialTheme.typography.displayMedium,
+                                        color = Color.White.copy(alpha = 0.3f),
+                                    )
+                                    Spacer(Modifier.weight(1f))
+                                    Text(
+                                        stringResource(R.string.entry_amount_hint),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color.White,
+                                    )
+                                }
+                            }
+                            val amountLabel = stringResource(R.string.entry_amount_label, entryCurrency.name)
+                            BasicTextField(
+                                value = amountText,
+                                onValueChange = { input ->
+                                    amountText = input.takeIf { it.length <= 64 }.orEmpty()
+                                    error = null
+                                },
+                                textStyle = MaterialTheme.typography.displayMedium.copy(color = Color.White),
+                                cursorBrush = SolidColor(themeTokens.heroAccent),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(amountFocus)
+                                    .semantics { contentDescription = amountLabel },
+                            )
+                        }
+                    }
+                    if (enteredAmountMinor > 0) {
+                        Text(
+                            MoneyFormat.format(enteredAmountMinor, entryCurrency),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                        )
+                    }
+                    if (amountText.isNotBlank() && amountMinor <= 0L) {
+                        Text(
+                            stringResource(R.string.entry_amount_error),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFFFB4AB),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    Spacer(Modifier.height(Spacing.xs))
+                    Text(
+                        "${amountWallet?.name ?: ""} · ${balances?.get(walletId)?.let { MoneyFormat.format(it, currency) } ?: "Balance unavailable"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White,
+                    )
+                    if (enteredFeeMinor > 0L && validFee) {
+                        Text(
+                            stringResource(R.string.entry_fee_summary, MoneyFormat.format(enteredFeeMinor, entryCurrency)),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White,
+                        )
+                    }
+                    if (type == TransactionType.ADJUSTMENT) {
+                        Spacer(Modifier.height(Spacing.sm))
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            FilterChip(
+                                selected = !adjustmentNegative,
+                                onClick = { adjustmentNegative = false },
+                                label = { Text("Add to wallet") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = Color.White.copy(alpha = 0.12f),
+                                    labelColor = Color.White,
+                                    selectedContainerColor = themeTokens.heroAccent,
+                                    selectedLabelColor = themeTokens.heroAccentForeground,
+                                ),
+                            )
+                            FilterChip(
+                                selected = adjustmentNegative,
+                                onClick = { adjustmentNegative = true },
+                                label = { Text("Remove from wallet") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = Color.White.copy(alpha = 0.12f),
+                                    labelColor = Color.White,
+                                    selectedContainerColor = themeTokens.heroAccent,
+                                    selectedLabelColor = themeTokens.heroAccentForeground,
+                                ),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(Spacing.sm))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        quickAddSteps.forEach { step ->
+                            Surface(
+                                color = Color.White.copy(alpha = 0.10f),
+                                shape = MaterialTheme.shapes.medium,
+                                modifier = Modifier
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .clickable {
+                                        val current = if (amountText.isBlank()) 0L else
+                                            MoneyFormat.parse(amountText, entryCurrency) ?: return@clickable
+                                        amountText = MoneyFormat.toInput(current + step, entryCurrency)
+                                        error = null
+                                    },
+                            ) {
+                                Text(
+                                    "+${MoneyFormat.formatBare(step, entryCurrency)}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.lg),
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             val primaryTypes = listOf(
@@ -588,164 +783,6 @@ fun AddTransactionScreen(
                         fieldLabel = "Transaction currency",
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-            }
-
-            val quickAddSteps = if (entryCurrency.minorUnits == 0) {
-                listOf(1_000L, 5_000L, 10_000L)
-            } else {
-                listOf(10L, 50L, 100L).map { it * entryCurrency.scaleFactor }
-            }
-            val amountWallet = wallets.firstOrNull { it.id == walletId }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.extraLarge)
-                    .background(Brush.linearGradient(listOf(themeTokens.heroStart, themeTokens.heroEnd)))
-                    .padding(20.dp),
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            when (type) {
-                                TransactionType.TRANSFER -> "Amount to move"
-                                TransactionType.REFUND -> "Refund amount"
-                                TransactionType.ADJUSTMENT -> "Balance adjustment"
-                                else -> "Amount"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Surface(
-                            color = Color.White.copy(alpha = 0.12f),
-                            shape = CircleShape,
-                        ) {
-                            Text(
-                                type.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = 4.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(Spacing.sm))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            entryCurrency.symbol,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color.White,
-                        )
-                        Spacer(Modifier.width(Spacing.sm))
-                        Box(modifier = Modifier.weight(1f)) {
-                            if (amountText.isEmpty()) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        "0",
-                                        style = MaterialTheme.typography.displayMedium,
-                                        color = Color.White.copy(alpha = 0.3f),
-                                    )
-                                    Spacer(Modifier.weight(1f))
-                                    Text(
-                                        "Tap to enter",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = Color.White,
-                                    )
-                                }
-                            }
-                            BasicTextField(
-                                value = amountText,
-                                onValueChange = { input ->
-                                    amountText = input.filter { it.isDigit() || it == '.' || it == ',' }
-                                    error = null
-                                },
-                                textStyle = MaterialTheme.typography.displayMedium.copy(color = Color.White),
-                                cursorBrush = SolidColor(themeTokens.heroAccent),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                singleLine = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .semantics { contentDescription = "Amount in ${entryCurrency.name}" },
-                            )
-                        }
-                    }
-                    if (enteredAmountMinor > 0) {
-                        Text(
-                            MoneyFormat.format(enteredAmountMinor, entryCurrency),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
-                        )
-                    }
-                    if (amountText.isNotBlank() && amountMinor <= 0L) {
-                        Text(
-                            "Enter a valid amount greater than zero",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFFFB4AB),
-                            modifier = Modifier.semantics {
-                                contentDescription = "Amount error: enter a valid amount greater than zero"
-                            },
-                        )
-                    }
-                    Spacer(Modifier.height(Spacing.xs))
-                    Text(
-                        "${amountWallet?.name ?: ""} · ${balances?.get(walletId)?.let { MoneyFormat.format(it, currency) } ?: "Balance unavailable"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White,
-                    )
-                    if (type == TransactionType.ADJUSTMENT) {
-                        Spacer(Modifier.height(Spacing.sm))
-                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            FilterChip(
-                                selected = !adjustmentNegative,
-                                onClick = { adjustmentNegative = false },
-                                label = { Text("Add to wallet") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = Color.White.copy(alpha = 0.12f),
-                                    labelColor = Color.White,
-                                    selectedContainerColor = themeTokens.heroAccent,
-                                    selectedLabelColor = themeTokens.heroAccentForeground,
-                                ),
-                            )
-                            FilterChip(
-                                selected = adjustmentNegative,
-                                onClick = { adjustmentNegative = true },
-                                label = { Text("Remove from wallet") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = Color.White.copy(alpha = 0.12f),
-                                    labelColor = Color.White,
-                                    selectedContainerColor = themeTokens.heroAccent,
-                                    selectedLabelColor = themeTokens.heroAccentForeground,
-                                ),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(Spacing.sm))
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        quickAddSteps.forEach { step ->
-                            Surface(
-                                color = Color.White.copy(alpha = 0.10f),
-                                shape = MaterialTheme.shapes.medium,
-                                modifier = Modifier
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .clickable {
-                                        val current = MoneyFormat.parse(amountText, entryCurrency) ?: 0L
-                                        amountText = MoneyFormat.toInput(current + step, entryCurrency)
-                                        error = null
-                                    },
-                            ) {
-                                Text(
-                                    "+${MoneyFormat.formatBare(step, entryCurrency)}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                                )
-                            }
-                        }
-                    }
                 }
             }
 
@@ -1071,7 +1108,13 @@ fun AddTransactionScreen(
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 Column(Modifier.padding(16.dp)) {
                     Text(
-                        "Saved locally · encrypted on this phone",
+                        stringResource(
+                            R.string.entry_summary,
+                            wallets.firstOrNull { it.id == walletId }?.name.orEmpty(),
+                            selectedCategory?.name ?: type.label,
+                        ),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -1080,24 +1123,26 @@ fun AddTransactionScreen(
                     Spacer(Modifier.height(Spacing.sm))
                     Button(
                         onClick = ::save,
+                        interactionSource = saveInteraction,
                         enabled = !saving && amountMinor > 0 && (!isForeignCurrency || (
                             !isRateLoading && conversionRate != null && convertedFeeMinor != null
                         )),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .heightIn(min = 52.dp)
+                            .pressScale(saveInteraction),
                         shape = MaterialTheme.shapes.medium,
                     ) {
                         Text(
-                            when {
-                                saving -> "Saving…"
-                                existing != null -> "Save changes"
-                                type == TransactionType.TRANSFER -> "Transfer money"
-                                type == TransactionType.INCOME -> "Save income"
-                                type == TransactionType.REFUND -> "Save refund"
-                                type == TransactionType.ADJUSTMENT -> "Save adjustment"
-                                else -> "Save expense"
-                            },
+                            stringResource(when {
+                                saving -> R.string.entry_saving
+                                existing != null -> R.string.entry_save_changes
+                                type == TransactionType.TRANSFER -> R.string.entry_save_transfer
+                                type == TransactionType.INCOME -> R.string.entry_save_income
+                                type == TransactionType.REFUND -> R.string.entry_save_refund
+                                type == TransactionType.ADJUSTMENT -> R.string.entry_save_adjustment
+                                else -> R.string.entry_save_expense
+                            }),
                         )
                     }
                 }
@@ -1105,9 +1150,6 @@ fun AddTransactionScreen(
         }
     }
 
-        if (showCelebration) {
-            MizaniCelebration(onFinished = { showCelebration = false; onDone() })
-        }
     }
 }
 

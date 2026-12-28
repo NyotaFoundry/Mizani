@@ -170,9 +170,8 @@ fun MizaniAmountField(
     }
     OutlinedTextField(
         value = value,
-        onValueChange = { raw ->
-            onValueChange(raw.filter { it.isDigit() || it == '.' || it == ',' })
-        },
+        // Keep malformed pastes visible for validation. Removing a minus or letters can change the amount.
+        onValueChange = onValueChange,
         label = { Text(label) },
         prefix = {
             Text(

@@ -1,6 +1,8 @@
 package com.mizani.money.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.mizani.money.ui.theme.pressScale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,8 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Card
@@ -62,10 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -89,27 +86,8 @@ import com.mizani.money.ui.theme.LocalMizaniThemeTokens
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import android.provider.Settings
-import androidx.compose.animation.core.EaseOutCubic
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import kotlinx.coroutines.delay
-import kotlin.math.cos
-import kotlin.math.sin
 
 object Spacing {
     val xs = 4.dp
@@ -190,7 +168,14 @@ fun MizaniCard(
 ) {
     val colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = contentColor)
     val shape = MaterialTheme.shapes.medium
-    val clickModifier = if (onClick != null) Modifier.clickable { onClick() } else Modifier
+    val clickModifier = if (onClick != null) {
+        val source = remember { MutableInteractionSource() }
+        Modifier.pressScale(source).clickable(
+            interactionSource = source,
+            indication = LocalIndication.current,
+            onClick = onClick,
+        )
+    } else Modifier
     Card(
         modifier = modifier.then(clickModifier),
         colors = colors,
@@ -400,122 +385,6 @@ fun EmptyState(
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(Spacing.lg))
             OutlinedButton(onClick = onAction, shape = MaterialTheme.shapes.medium) { Text(actionLabel) }
-        }
-    }
-}
-
-/**
- * A brief, dependency-free success celebration: an animated check drawn on a brand circle with a
- * handful of confetti chips. Runs for ~650ms then calls [onFinished]. The whole visual is skipped
- * (only the polite "Saved" announcement fires) when the system animator duration scale is 0, so
- * users who disable animations aren't delayed. Trigger haptic feedback once at the start.
- */
-@Composable
-fun MizaniCelebration(
-    onFinished: () -> Unit,
-) {
-    val context = LocalContext.current
-    val animatorScale = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-    }
-    val showVisual = animatorScale != 0f
-    val haptics = LocalHapticFeedback.current
-    val themeTokens = LocalMizaniThemeTokens.current
-
-    LaunchedEffect(Unit) {
-        if (showVisual) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            delay(650)
-        }
-        onFinished()
-    }
-
-    // The "Saved" live-region node is always composed (never gated behind an early return), so
-    // the polite announcement fires for screen readers even when the visual is skipped.
-    val progress by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(durationMillis = 550, easing = EaseOutCubic),
-        label = "celebrate",
-    )
-    val circleColor = MaterialTheme.colorScheme.primary
-    val bgColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(
-                if (showVisual) {
-                    Modifier
-                        .background(bgColor)
-                        // Consume every pointer event so taps during the celebration cannot
-                        // reach the form beneath (e.g. a double-tapped Save button).
-                        .pointerInput(Unit) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                                }
-                            }
-                        }
-                } else {
-                    Modifier
-                },
-            )
-            // Polite live region announces the save without interrupting reading.
-            .semantics(mergeDescendants = true) {
-                contentDescription = "Saved"
-                liveRegion = LiveRegionMode.Polite
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (showVisual) {
-            Canvas(modifier = Modifier.size(120.dp)) {
-                val radius = size.minDimension / 2f
-                val cx = center.x
-                val cy = center.y
-                val sweep = (progress.coerceIn(0f, 1f)) * 360f
-                drawArc(
-                    color = circleColor,
-                    startAngle = -90f,
-                    sweepAngle = sweep,
-                    useCenter = false,
-                    style = Stroke(width = size.minDimension * 0.12f, cap = StrokeCap.Round),
-                )
-                // Confetti chips: deterministic offsets so layout is stable across devices.
-                val confetti = listOf(
-                    Offset(-1.4f, -0.6f) to themeTokens.heroEnd,
-                    Offset(1.3f, -0.9f) to themeTokens.income,
-                    Offset(-1.1f, 1.2f) to themeTokens.transfer,
-                    Offset(1.5f, 1.0f) to themeTokens.heroAccent,
-                    Offset(0.2f, -1.5f) to themeTokens.expense,
-                )
-                val pop = progress.coerceIn(0f, 1f)
-                confetti.forEach { (frac, color) ->
-                    val dist = radius * (1.2f + 0.6f * pop)
-                    val px = cx + frac.x * dist
-                    val py = cy + frac.y * dist
-                    val chip = radius * 0.10f
-                    val point = Offset(px.toFloat(), py.toFloat())
-                    drawCircle(color = color.copy(alpha = (1f - pop * 0.3f).coerceIn(0f, 1f)), radius = chip, center = point)
-                }
-                // Check stroke reveals as the arc completes.
-                if (progress > 0.45f) {
-                    val reveal = ((progress - 0.45f) / 0.55f).coerceIn(0f, 1f)
-                    val pw = radius * 0.45f
-                    val strokeW = radius * 0.12f
-                    val seg1 = Path().apply {
-                        moveTo(cx - pw * 0.5f, cy)
-                        lineTo(cx - pw * 0.12f, cy + pw * 0.4f)
-                    }
-                    val seg2 = Path().apply {
-                        moveTo(cx - pw * 0.12f, cy + pw * 0.4f)
-                        lineTo(cx + pw * 0.55f, cy - pw * 0.38f)
-                    }
-                    drawPath(seg1, color = circleColor, style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                    if (reveal > 0.4f) {
-                        drawPath(seg2, color = circleColor, style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                    }
-                }
-            }
         }
     }
 }
