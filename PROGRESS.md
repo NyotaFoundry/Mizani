@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- Anonymous Play checks returned 404. Added enrollment guidance and an immediate browser sample path, then verified mobile focus, navigation, QR behavior and the production build in Chrome. The listing still requires owner verification. Android CI passed at 5de6c53.
+
 - The optimized QA APK reopened the upgraded wallet, Export, About and amount-first shortcut. About offered Play updates. Verified the local gallery links and four slow-connection, dark mobile routes. Performance on the translating emulator remains inconclusive. See [audit and commands](AUDIT.md).
 
 - Drafted the [Play copy, feature graphic and market research](docs/launch/README.md) and [30-day outreach calendar](docs/launch/outreach.md). Title and short description have 27 and 74 characters. Verified the RGB PNG dimensions. No invitations or public launch were sent.

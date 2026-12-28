@@ -88,7 +88,7 @@ class SiteMotion {
           <span>Mizani</span>
         </a>
         <nav aria-label="Legal and project links">
-          <a [href]="playStoreUrl">Check Play availability</a>
+          <a routerLink="/" fragment="availability">Android access</a>
           <a routerLink="/" fragment="faq">FAQs</a>
           <a href="/android-privacy.html">Android privacy</a>
           <a href="/android-terms.html">Android terms</a>
@@ -114,5 +114,4 @@ class SiteMotion {
 })
 export class SiteFooterComponent {
   readonly motion = inject(SiteMotion);
-  readonly playStoreUrl = MIZANI_PLAY_STORE_URL;
 }

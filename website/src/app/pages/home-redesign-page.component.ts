@@ -41,7 +41,7 @@ const appViews = [
             <p class="hero-description">Keep cash, mobile money and bank spending in one place. Record payments offline, without an account or access to your inbox.</p>
             <div class="hero-actions">
               <a class="button button-dark" routerLink="/" fragment="the-app">See how it works</a>
-              <a class="hero-text-link" [href]="playStoreUrl">Check Play availability</a>
+              <a class="hero-text-link" routerLink="/" fragment="availability">Android access</a>
             </div>
           </div>
 
@@ -143,8 +143,10 @@ const appViews = [
           <div class="faq-intro">
             <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Mizani help</p>
             <h2 id="faq-title">Common<br><em>questions.</em></h2>
-            <p>A few useful answers about offline use, privacy and moving your records.</p>
-            <a class="text-link" [href]="playStoreUrl">Check Google Play access</a>
+            <h3 id="availability" tabindex="-1">Getting Mizani on Android</h3>
+            <p>If you received a test invitation, open its opt-in link with the Google account you were invited with. Join the test before opening the listing.</p>
+            <p>The public listing may be unavailable in your region. You can still <a routerLink="/analysis">try a sample report</a> in your browser.</p>
+            <a class="text-link" [href]="playStoreUrl">Already enrolled? Open Google Play</a>
           </div>
           <div class="faq-list">
             <details class="faq-item">

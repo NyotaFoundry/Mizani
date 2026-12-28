@@ -48,7 +48,18 @@ async function run() {
       return route.fulfill({ json: { id, expiresAt } });
     });
 
-    await page.goto(origin + '/analysis');
+    await page.goto(origin + '/');
+    await page.locator('.hero-text-link').click();
+    await page.waitForURL('**/#availability');
+    await page.waitForFunction(() => {
+      const rect = document.getElementById('availability')?.getBoundingClientRect();
+      // Fragment scrolling rounds to whole pixels, while text boxes use fractional positions.
+      return rect && rect.top > -1 && rect.bottom <= innerHeight && document.activeElement.id === 'availability';
+    });
+    assert.equal(await page.locator('.faq-intro a.text-link').getAttribute('href'),
+      'https://play.google.com/store/apps/details?id=com.mizani.money');
+    await page.locator('.faq-intro a[href="/analysis"]').click();
+    await page.waitForURL('**/analysis');
     await page.locator('.skip-link').focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
