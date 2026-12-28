@@ -12,8 +12,8 @@ The policy-specific evidence review is tracked in [Google Play policy audit](GOO
 | --- | --- |
 | App | Mizani |
 | Application ID | `com.mizani.money` |
-| Current source version | `1.14.1` |
-| Current derived version code | `1014001`; confirm it is greater than the latest Play version code |
+| Current source version | `1.15.0` |
+| Current derived version code | `1015000`; confirm it is greater than the latest Play version code |
 | Provider | Nyota Foundry; confirm legal authority to publish |
 | Privacy contact | `paul.ochieng.dev@gmail.com`; confirm it is monitored |
 | Release address | Kampala, Uganda; owner-confirmed release value |
@@ -129,7 +129,7 @@ release-owner gates and future-feature constraints:
 
 ## If an update does not appear or install
 
-1. Confirm `mizaniVersionName` was bumped only for an approved release and `printReleaseVersion` shows a code greater than every Play artifact; current source is 1.14.1 = 1014001. Never edit versionCode directly.
+1. Confirm `mizaniVersionName` was bumped only for an approved release and `printReleaseVersion` shows a code greater than every Play artifact; current source is 1.15.0 = 1015000. Never edit versionCode directly.
 2. Confirm the release is on the intended track, not internal/closed only; managed publishing is released; staged rollout is at the intended percentage.
 3. Do not sideload a locally signed release APK over a Play install; uninstall it and install from Play/Internal testing. Play App Signing uses a different certificate.
 4. Upload an AAB (`:app:bundleRelease`) and verify the version in the AAB; confirm Play Console accepted it without a version-code error.

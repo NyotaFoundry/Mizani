@@ -4,7 +4,7 @@
 
 ## In this branch
 
-- Android ID `com.mizani.money`, 1.14.1, 1014001, minimum API 24, target 37. The [target API policy](https://support.google.com/googleplay/android-developer/answer/11926878) requires at least 36 for new phone submissions and updates. No version or production signing change.
+- Android ID `com.mizani.money`, 1.15.0, 1015000, minimum API 24, target 37. The [target API policy](https://support.google.com/googleplay/android-developer/answer/11926878) requires at least 36 for new phone submissions and updates. Check the version code against all Play tracks before signing.
 - Use only `:app:bundleRelease`. About and startup route release updates through Play even without installer information. No APK installer, external donation button or premium unlock found. The separately built `:app:assembleDirect` is for off-Play distribution only. Keep the repository's optional Patreon link outside the app and listing. See [update rules](https://support.google.com/googleplay/android-developer/answer/9888379) and [payments](https://support.google.com/googleplay/android-developer/answer/9858738).
 - Checked the merged APK. Biometric/fingerprint unlock, internet and optional notifications are present. WorkManager contributes network state, wake, boot and foreground service permissions. A signature-only internal receiver permission is present. No exact alarm, SMS, call log, contacts, location, broad files, camera or package installation permission. Code Scanner runs via Play services. Verify the scanner can be unavailable and users can still export a file.
 - Verify x86-64 alongside arm64-v8a and armeabi-v7a. Check Play-delivered splits on each applicable device family. The emulator can now use native libraries without ARM translation.

@@ -6,6 +6,8 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-28
+
 ### Added
 
 - Android adds a launcher shortcut, amount-first expense entry, recent wallet and category choices, Undo and motion controls. (#20)

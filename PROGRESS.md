@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- Prepared Android 1.15.0 for closed testing. Gradle reported version code 1015000, above the prior source code of 1014001. Confirm every Play track separately. All 59 device tests passed in 20 isolated classes, including 10,000 transactions. The 1.14.0 synthetic upgrade retained both income and spending after renewed consent. No release was published.
+
 - Cleared the 23 Android release lint warnings and eight hints. Host tests passed (253) including per-snapshot balance reuse. AndroidX versions are aligned, x86-64 is included and both ARM variants remain. Repeated site build, notice, CSV, relay and browser checks passed. See [PR #20](https://github.com/NyotaFoundry/Mizani/pull/20) for the full device and release verification update.
 
 - Anonymous Play checks returned 404. Added enrollment guidance and an immediate browser sample path, then verified mobile focus, navigation, QR behavior and the production build in Chrome. The listing still requires owner verification. Android CI passed at 5de6c53.
@@ -42,5 +44,5 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 ## Decisions
 
 - Preserve the installed user's emulator. Only the new disposable device may run state-resetting tests.
-- Keep application ID, release number, signing configuration and data formats stable. No production changes. Use synthetic examples and existing assets only.
+- Keep application ID, signing configuration and data formats stable. The owner requested Android 1.15.0 and will handle signing and upload. No production changes. Use synthetic examples and existing assets only.
 - Local screenshots, logs and QA artifacts stay under ignored `build/review/`. Keep keys and private data out of Git.
