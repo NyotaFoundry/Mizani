@@ -47,6 +47,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import kotlinx.coroutines.CancellationException
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -94,6 +99,7 @@ import com.mizani.money.feature.transactions.AddTransactionScreen
 import com.mizani.money.feature.transactions.MessageImportScreen
 import com.mizani.money.feature.transactions.TransactionsScreen
 import com.mizani.money.feature.wallets.WalletsScreen
+import com.mizani.money.R
 import com.mizani.money.core.model.TransactionType
 import com.mizani.money.ui.components.Spacing
 import com.mizani.money.ui.components.mizaniSurfaceBorderColor
@@ -150,12 +156,16 @@ private fun navPopExit(
  */
 @Composable
 private fun MizaniRouteSurface(content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        content()
+    val duration = com.mizani.money.ui.theme.LocalMotion.current.transitionMillis
+    val entrance = remember { androidx.compose.animation.core.Animatable(if (duration > 0) 0f else 1f) }
+    LaunchedEffect(duration) {
+        entrance.animateTo(1f, androidx.compose.animation.core.tween(duration))
+    }
+    // Keep the route opaque throughout. Animate only its contents so Back never exposes another page.
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            translationY = (1f - entrance.value) * 6.dp.toPx()
+        }) { content() }
     }
 }
 
@@ -166,6 +176,9 @@ fun MizaniNavHost(
     state: AppUiState,
 ) {
     val navController = rememberNavController()
+    val messages = remember { SnackbarHostState() }
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val openExpense by vm.openExpense.collectAsState()
     val pendingImport by vm.pendingImport.collectAsState()
     val sharedImportReady by vm.sharedImportReady.collectAsState()
     val sharedImportNotice by vm.sharedImportNotice.collectAsState()
@@ -207,6 +220,40 @@ fun MizaniNavHost(
         // dismissal and Activity teardown.
         if (currentRoute != "import-review" && pendingImport != null) {
             vm.clearPendingImport()
+        }
+    }
+
+    // This host only exists after setup, legal acceptance and unlock.
+    LaunchedEffect(openExpense, currentRoute) {
+        if (openExpense && currentRoute != null) {
+            vm.consumeExpenseEntry()
+            if (isTopLevel && !sharedImportReady && sharedImportNotice == null) {
+                showAddSheet = false
+                navController.navigate("add/EXPENSE") { launchSingleTop = true }
+            }
+        }
+        if (!isTopLevel) messages.currentSnackbarData?.dismiss()
+    }
+
+    fun showSaved(undoId: String?) {
+        messages.currentSnackbarData?.dismiss()
+        sheetScope.launch {
+            val result = messages.showSnackbar(
+                message = resources.getString(R.string.entry_saved),
+                duration = androidx.compose.material3.SnackbarDuration.Short,
+                actionLabel = undoId?.let { resources.getString(R.string.entry_undo) },
+            )
+            if (result == SnackbarResult.ActionPerformed && undoId != null) {
+                val feedback = try {
+                    vm.finance.deleteTransaction(undoId)
+                    R.string.entry_undone
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    R.string.entry_undo_error
+                }
+                messages.showSnackbar(resources.getString(feedback))
+            }
         }
     }
 
@@ -291,6 +338,7 @@ fun MizaniNavHost(
     }
 
     fun openTopLevel(route: String) {
+        messages.currentSnackbarData?.dismiss()
         showAddSheet = false
         // If this top-level destination is still in the active stack, return to it directly.
         // This is especially important after an imported receipt is completed from Home: the
@@ -396,6 +444,7 @@ fun MizaniNavHost(
 
             Scaffold(
                 modifier = Modifier.weight(1f),
+                snackbarHost = { SnackbarHost(messages) },
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = if (isHalfOpen) {
                     WindowInsets(0, 0, 0, 0)
@@ -608,6 +657,7 @@ fun MizaniNavHost(
                         state = state,
                         initialTransactionId = null,
                         initialType = initialType,
+                        onSaved = ::showSaved,
                         onDone = ::navigateBack,
                         onBack = ::navigateBack,
                     )
@@ -660,6 +710,7 @@ fun MizaniNavHost(
                             initialTransactionId = null,
                             initialType = candidate.type,
                             importCandidate = candidate,
+                            onSaved = ::showSaved,
                             onDone = {
                                 // Saving an import completes the whole flow and returns to Activity,
                                 // rather than leaving the user on the paste screen. Replace the
@@ -686,6 +737,7 @@ fun MizaniNavHost(
                         vm = vm,
                         state = state,
                         initialTransactionId = entry.arguments?.getString("id"),
+                        onSaved = ::showSaved,
                         onDone = ::navigateBack,
                         onBack = ::navigateBack,
                     )

@@ -19,6 +19,7 @@ class SharedDefaultCategoriesTest {
             "family" to "83d50c5f-1a68-377f-a83e-d1b6e8a7bb57",
             "debt" to "56c73ff6-15f4-3ef0-8b2a-dac97cad066e",
             "savings" to "a11933ba-2488-3194-87ef-1b5b1443ee3d",
+            "savings_group" to "35c2c852-4656-4dc6-8e33-740e0d5e5c45",
             "giving" to "dd6635f3-7c3e-3818-8f6d-9e3c885aa453",
             "business" to "63633a73-598a-361f-8361-1fae098ae088",
             "personal_care" to "5ddcf720-cd51-3d33-8285-f0d76558fa7b",
@@ -40,7 +41,7 @@ class SharedDefaultCategoriesTest {
 
     @Test
     fun definitionsKeepExpenseAndIncomeTypes() {
-        assertEquals(17, SharedDefaultCategories.all.count { it.type == CategoryType.EXPENSE })
+        assertEquals(18, SharedDefaultCategories.all.count { it.type == CategoryType.EXPENSE })
         assertEquals(4, SharedDefaultCategories.all.count { it.type == CategoryType.INCOME })
     }
 }

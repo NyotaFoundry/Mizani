@@ -105,8 +105,13 @@ data class LedgerSnapshot(
     fun budgetLinesFor(budgetId: String?): List<BudgetLineEntity> =
         budgetId?.let { id -> budgetLines.filter { it.budgetId == id } } ?: emptyList()
 
-    /** Balances derived from a single canonical ledger; transfers preserve total net worth. */
-    fun walletBalances(): Map<String, Long> = LedgerBalanceRules.walletBalances(
+    // Room emits a new snapshot after a write. Keep derived balances on this instance only,
+    // so analytics and screens share one pass and copy() always starts with a fresh cache.
+    private val balances by lazy { java.util.Collections.unmodifiableMap(calculateBalances()) }
+
+    fun walletBalances(): Map<String, Long> = balances
+
+    private fun calculateBalances(): Map<String, Long> = LedgerBalanceRules.walletBalances(
         wallets = wallets.map { WalletBalanceInput(it.id, it.openingBalanceMinor) },
         transactions = transactions.map {
             TransactionBalanceInput(
@@ -143,7 +148,11 @@ data class LedgerSnapshot(
      * Returns balances only when every wallet and active aggregate can be represented exactly.
      * A null result keeps older invalid ledgers readable so Activity can offer a repair path.
      */
-    fun walletBalancesOrNull(): Map<String, Long>? = try {
+    fun walletBalancesOrNull(): Map<String, Long>? = checkedBalances
+
+    private val checkedBalances by lazy { checkBalances() }
+
+    private fun checkBalances(): Map<String, Long>? = try {
         val balances = walletBalances()
         var allActiveTotal = 0L
         var activeLiquidTotal = 0L

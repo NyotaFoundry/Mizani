@@ -6,6 +6,25 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-28
+
+### Added
+
+- Android adds a launcher shortcut, amount-first expense entry, recent wallet and category choices, Undo and motion controls. (#20)
+- New workspaces include Savings groups, with clearer labels for airtime and school fees. Existing categories keep their names and IDs. (#20)
+
+### Changed
+
+- Android now includes native x86-64 support alongside ARM. Wallet screens and analytics reuse balances computed off the main thread for each ledger snapshot. Updated AndroidX Core KTX and Activity Compose. (#20)
+- Play releases now use Google Play exclusively for updates, even when installer details are missing. Separately distributed direct APKs retain the optional GitHub release check. The revised Privacy Notice and Terms clarify PIN and biometric checks and require renewed acceptance. (#20)
+- The iOS preview follows system appearance and adds motion controls, faster amount entry and a repeat-save guard. It remains for test data only.
+
+### Fixed
+
+- Android uses singular and plural labels for points, remaining days and PIN progress. The expense shortcut resources now target Android 7.1 and later. (#20)
+- Compact layouts keep guides and actions reachable. Invalid pasted amounts no longer silently change value, and archived choices are skipped. (#20)
+- Website reports reject malformed rows, stop QR transfers when consent is withdrawn and show expiry errors. The site explains Android test access and adds dark and reduced motion options, a cash and mobile money example and standalone Android notices. (#20)
+
 ## [1.14.1] - 2026-12-07
 
 ### Fixed

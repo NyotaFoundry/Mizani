@@ -35,7 +35,7 @@ import com.mizani.money.ui.LocalFoldWindowLayout
 fun MizaniAlertDialog(
     onDismissRequest: () -> Unit,
     confirmButton: @Composable () -> Unit,
-    modifier: Modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp),
+    modifier: Modifier = Modifier,
     dismissButton: @Composable (() -> Unit)? = null,
     icon: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
@@ -51,6 +51,7 @@ fun MizaniAlertDialog(
         securePolicy = SecureFlagPolicy.SecureOn,
     ),
 ) {
+    val dialogModifier = modifier.widthIn(max = 560.dp).fillMaxWidth(0.94f)
     val foldLayout = LocalFoldWindowLayout.current
     if (foldLayout != null && foldLayout.isHalfOpen) {
         Dialog(
@@ -59,7 +60,7 @@ fun MizaniAlertDialog(
         ) {
             FoldAwareDialogHost {
                 Surface(
-                    modifier = modifier,
+                    modifier = dialogModifier,
                     shape = shape,
                     color = containerColor,
                     tonalElevation = tonalElevation,
@@ -83,7 +84,7 @@ fun MizaniAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = modifier,
+        modifier = dialogModifier,
         dismissButton = dismissButton,
         icon = icon,
         title = title,

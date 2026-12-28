@@ -11,7 +11,7 @@ import { SiteFooterComponent, SiteHeaderComponent } from '../components/site-she
     <main id="main-content" tabindex="-1" class="legal-page page-width">
       <h1>Website Privacy Notice</h1>
       <p class="legal-meta">Version 2026-12-07-1 · Effective 7 December 2026</p>
-      <p class="legal-lede">This notice covers the Mizani website, its browser-local report page, and the optional QR transfer from the Android app. It is separate from the app's privacy notice.</p>
+      <p class="legal-lede">This notice covers the Mizani website, its browser-local report page, and the optional QR transfer from the Android app. See the separate <a href="/android-privacy.html">Android Privacy Notice</a> for the app.</p>
 
       <article class="legal-content">
         <section><h2>1. Who is responsible</h2><p>Provider: Nyota Foundry. Address: Kampala, Uganda. Contact: <a href="mailto:paul.ochieng.dev@gmail.com">paul.ochieng.dev&#64;gmail.com</a>.</p></section>

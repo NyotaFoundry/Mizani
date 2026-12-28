@@ -108,6 +108,11 @@ SOFTWARE.
 
 ## Dependency licenses
 
+The Android version catalog now declares AndroidX Core KTX 1.18.0 and Activity Compose
+1.13.0. Both are existing AndroidX dependencies, covered by the generated license list.
+The optimized x86-64 package includes the same SQLCipher, AndroidX Graphics Path and DataStore
+native components as the ARM packages.
+
 The Google OSS Licenses Gradle plugin generates an in-app list from resolved
 Maven dependency metadata at build time. Review that list for each release,
 especially for libraries with missing or incomplete POM license metadata. It does

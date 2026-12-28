@@ -15,7 +15,7 @@ import androidx.compose.material.icons.rounded.LocalGasStation
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Paid
 import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.School
@@ -31,7 +31,7 @@ import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.mizani.money.core.model.WalletType
-import android.graphics.Color as AndroidColor
+import androidx.core.graphics.toColorInt
 
 object MizaniIcons {
 
@@ -41,7 +41,7 @@ object MizaniIcons {
         "transport" -> Icons.Rounded.DirectionsBus
         "fuel" -> Icons.Rounded.LocalGasStation
         "phone" -> Icons.Rounded.Smartphone
-        "fees" -> Icons.Rounded.ReceiptLong
+        "fees" -> Icons.AutoMirrored.Rounded.ReceiptLong
         "bolt" -> Icons.Rounded.Bolt
         "school" -> Icons.Rounded.School
         "health" -> Icons.Rounded.Favorite
@@ -96,7 +96,7 @@ object MizaniIcons {
 }
 
 fun parseHexColor(hex: String, fallback: Color = Color(0xFF6D6D6D)): Color = try {
-    Color(AndroidColor.parseColor(hex))
+    Color(hex.toColorInt())
 } catch (_: Exception) {
     fallback
 }

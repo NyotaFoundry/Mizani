@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -1556,7 +1557,7 @@ private fun DailyMomentumCard(
                             .padding(horizontal = Spacing.md, vertical = Spacing.xs),
                     ) {
                         Text(
-                            stringResource(R.string.home_momentum_points, momentum.points),
+                            pluralStringResource(R.plurals.home_momentum_points, momentum.points, momentum.points),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.SemiBold,
@@ -1666,11 +1667,9 @@ private fun DailyMomentumCard(
                     if (next != null) {
                         val daysToNext = momentum.trackedDaysToNextTier ?: 0
                         Text(
-                            if (daysToNext == 1) {
-                                stringResource(R.string.home_momentum_next_one, next.title)
-                            } else {
-                                stringResource(R.string.home_momentum_next_many, next.title, daysToNext)
-                            },
+                            pluralStringResource(
+                                R.plurals.home_momentum_next, daysToNext, next.title, daysToNext,
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

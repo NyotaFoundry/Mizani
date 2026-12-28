@@ -5,21 +5,21 @@ import { MIZANI_PLAY_STORE_URL, SiteFooterComponent, SiteHeaderComponent } from 
 const appViews = [
   {
     name: 'Record',
-    title: 'Save it while it’s fresh.',
-    description: 'Log income or spending, move money between wallets, or share a supported mobile-money confirmation into Mizani. You review and edit the suggested entry before saving.',
+    title: 'The fee belongs with the payment.',
+    description: 'Paste a supported mobile money confirmation. Check the amount and fee, choose a category and save. Mizani flags matching receipts so you can avoid counting a payment twice.',
     image: 'record',
     alt: 'Mizani’s Add expense screen with amount, wallet and category controls.',
   },
   {
     name: 'See wallets',
-    title: 'See what’s across your wallets.',
+    title: 'Which wallet paid for lunch?',
     description: 'Keep separate records for cash, mobile money and bank accounts. Check wallet balances after confirming with your app PIN or enabled biometrics.',
     image: 'wallets',
     alt: 'Mizani’s Wallets screen showing cash, mobile money and savings.',
   },
   {
     name: 'Find patterns',
-    title: 'Understand where it went.',
+    title: 'How much went on transport?',
     description: 'Review spending by category and see how cash flow changes. Money Outlook helps you plan around recent spending and commitments you’ve recorded.',
     image: 'insights',
     alt: 'Mizani’s Insights screen with a spending-by-category chart and cash-flow summary.',
@@ -36,14 +36,12 @@ const appViews = [
       <section class="home-hero" aria-labelledby="hero-title">
         <div class="hero-layout page-width">
           <div class="hero-text">
-            <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Offline money tracking for Android</p>
-            <h1 id="hero-title">Your money.<br><em>Yours to keep.</em></h1>
-            <p class="hero-description">Track cash, mobile money and bank activity in one private ledger. Mizani works offline and keeps your records on your phone.</p>
+            <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Mizani for Android</p>
+            <h1 id="hero-title">Cash for the ride.<br><em>Rent by phone.</em></h1>
+            <p class="hero-description">Keep cash, mobile money and bank spending in one place. Record payments offline, without an account or access to your inbox.</p>
             <div class="hero-actions">
-              <a class="play-store-badge" [href]="playStoreUrl">
-                <img src="/assets/google-play-badge.png" width="646" height="250" alt="Get it on Google Play" decoding="async">
-              </a>
-              <a class="hero-text-link" routerLink="/" fragment="the-app">Explore the app</a>
+              <a class="button button-dark" routerLink="/" fragment="the-app">See how it works</a>
+              <a class="hero-text-link" routerLink="/" fragment="availability">Android access</a>
             </div>
           </div>
 
@@ -54,6 +52,15 @@ const appViews = [
               <img class="hero-human" src="/assets/product/hero-portrait-1200.jpg" width="1200" height="1500" alt="A woman in Lagos smiling as she checks her phone." fetchpriority="high" decoding="async">
             </picture>
           </figure>
+          <div class="daybook" aria-label="An example day in Ugandan shillings" role="group">
+            <div class="daybook-title">Example day <span>UGX</span></div>
+            <dl>
+              <div><dt>Boda fare <small>Cash</small></dt><dd>3,000</dd></div>
+              <div><dt>Rent <small>Mobile money</small></dt><dd>250,000</dd></div>
+              <div><dt>Transfer fee</dt><dd>1,000</dd></div>
+              <div><dt>Spent today</dt><dd>254,000</dd></div>
+            </dl>
+          </div>
         </div>
       </section>
 
@@ -62,7 +69,7 @@ const appViews = [
         <div class="app-section-inner page-width">
         <span id="how-it-works" class="section-anchor" aria-hidden="true"></span>
         <header class="split-heading">
-          <h2 id="app-title">A place for every<br class="desktop-break"> way you pay.</h2>
+          <h2 id="app-title">From receipt<br class="desktop-break"> to record.</h2>
           <p>See what you have across wallets, then find the entries that explain a balance. Mizani keeps transfers, refunds and adjustments with the rest of your activity.</p>
         </header>
 
@@ -99,7 +106,7 @@ const appViews = [
             <p>Record a payment, check your wallets or review spending even when you’re offline. Your ledger lives in an encrypted database on your Android phone. There’s no account to set up or cloud sync to wait for.</p>
             <details class="offline-detail">
               <summary>When does Mizani need internet?</summary>
-              <p>Internet is used for optional currency-rate lookups and app update checks. Rate lookups send the two currency codes. The app keeps transaction amounts, names and notes on your device.</p>
+              <p>Currency rates and update checks need a connection. A rate lookup sends only the currency pair. If you choose QR transfer, your phone sends an encrypted copy of transaction dates, types, amounts, fees, currencies and categories to your browser through a temporary relay.</p>
             </details>
           </div>
           <figure class="offline-photo">
@@ -115,7 +122,7 @@ const appViews = [
         <div class="report-story-inner page-width">
         <div class="report-story-copy">
           <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Browser report</p>
-          <h2 id="report-story-title">A bigger picture<br>on a bigger screen.</h2>
+          <h2 id="report-story-title">Check the month<br>on a bigger screen.</h2>
           <p>Open a transaction CSV from Mizani to compare spending, check fees and ask questions about your report. The browser calculates the results in this tab after the page loads. Your file stays on your device.</p>
           <a class="button button-dark" routerLink="/analysis">Open the report workspace</a>
         </div>
@@ -134,10 +141,12 @@ const appViews = [
       <section id="faq" class="faq-section" aria-labelledby="faq-title">
         <div class="faq-layout page-width">
           <div class="faq-intro">
-            <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Questions, answered</p>
-            <h2 id="faq-title">Before you<br><em>begin.</em></h2>
-            <p>A few useful answers about offline use, privacy and moving your records.</p>
-            <a class="text-link" [href]="playStoreUrl">Find Mizani on Google Play</a>
+            <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Mizani help</p>
+            <h2 id="faq-title">Common<br><em>questions.</em></h2>
+            <h3 id="availability" tabindex="-1">Getting Mizani on Android</h3>
+            <p>If you received a test invitation, open its opt-in link with the Google account you were invited with. Join the test before opening the listing.</p>
+            <p>The public listing may be unavailable in your region. You can still <a routerLink="/analysis">try a sample report</a> in your browser.</p>
+            <a class="text-link" [href]="playStoreUrl">Already enrolled? Open Google Play</a>
           </div>
           <div class="faq-list">
             <details class="faq-item">
@@ -146,7 +155,7 @@ const appViews = [
             </details>
             <details class="faq-item">
               <summary>Can I use Mizani without internet?</summary>
-              <p>Yes. Your everyday records and saved summaries are available offline. Internet is only needed for optional currency-rate lookups and app update checks.</p>
+              <p>Yes. Your everyday records and saved summaries are available offline. Optional rate lookups, update checks and one-time QR transfers need a connection.</p>
             </details>
             <details class="faq-item">
               <summary>Where are my financial records stored?</summary>
@@ -162,11 +171,11 @@ const appViews = [
             </details>
             <details class="faq-item">
               <summary>Can I use Mizani on an iPhone?</summary>
-              <p>Mizani is currently available on Android through Google Play. The iOS version is still an early preview and is not ready for financial use.</p>
+              <p>Mizani is built for Android. Google Play access depends on the test track and your region. The iOS version is still an early preview and is not ready for financial use.</p>
             </details>
             <details class="faq-item">
               <summary>Can I review my records on a computer?</summary>
-              <p>Yes. Open a Mizani transaction CSV in the website’s report workspace to review summaries in your browser. The file stays in that tab; downloaded CSVs and reports are readable files, so store them carefully.</p>
+              <p>Yes. Open a Mizani transaction CSV in the website’s report workspace to review summaries in your browser. The selected file stays local. You can also send an encrypted copy by QR after confirming in the app. Downloaded CSVs and reports are readable files, so store them carefully.</p>
             </details>
             <details class="faq-item">
               <summary>Is Mizani financial advice?</summary>

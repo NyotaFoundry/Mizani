@@ -14,6 +14,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.toColorInt
+import androidx.core.net.toUri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +65,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -86,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import com.mizani.money.core.model.CountryPacks
 import com.mizani.money.core.model.ColorTheme
 import com.mizani.money.core.model.DarkThemeStyle
+import com.mizani.money.core.model.MotionMode
 import com.mizani.money.core.model.ThemeMode
 import com.mizani.money.R
 import com.mizani.money.core.time.DateText
@@ -197,7 +202,7 @@ fun SettingsScreen(
     var reminderStatus by rememberSaveable { mutableStateOf<String?>(null) }
     var habitStatus by rememberSaveable { mutableStateOf<String?>(null) }
     var showReminderNotificationSettings by rememberSaveable { mutableStateOf(false) }
-    var notificationSettingsRevision by remember { mutableStateOf(0) }
+    var notificationSettingsRevision by remember { mutableIntStateOf(0) }
     var pendingNotificationEnable by rememberSaveable { mutableStateOf("daily") }
     val transferClient = remember { AnalysisTransferClient() }
     fun requestSensitiveAction(action: SensitiveDataAction) {
@@ -391,7 +396,7 @@ fun SettingsScreen(
         } else {
             Intent(
                 AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:${context.packageName}"),
+                "package:${context.packageName}".toUri(),
             )
         }
         runCatching { context.startActivity(intent) }
@@ -1186,7 +1191,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.sm))
                 val accentHex = settings.customAccentColorHex
                     ?: colorThemePreviewColor(settings.colorTheme).toHexString()
-                val accentColor = ComposeColor(AndroidColor.parseColor(accentHex))
+                val accentColor = ComposeColor(accentHex.toColorInt())
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -1242,6 +1247,34 @@ fun SettingsScreen(
                     )
                 }
 
+                Spacer(Modifier.height(Spacing.md))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(Modifier.height(Spacing.md))
+                Text(stringResource(R.string.motion_title), style = MaterialTheme.typography.titleSmall)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    MotionMode.entries.forEach { mode ->
+                        val label = when (mode) {
+                            MotionMode.AUTO -> R.string.motion_auto
+                            MotionMode.FULL -> R.string.motion_full
+                            MotionMode.REDUCED -> R.string.motion_reduced
+                            MotionMode.OFF -> R.string.motion_off
+                        }
+                        FilterChip(
+                            selected = settings.motionMode == mode,
+                            onClick = { scope.launch { vm.settingsRepository.setMotionMode(mode) } },
+                            label = { Text(stringResource(label)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.motion_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Spacer(Modifier.height(Spacing.md))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(Spacing.md))
@@ -1646,11 +1679,11 @@ private fun AccentColorPickerDialog(
     onApply: (String) -> Unit,
 ) {
     val initialHsv = remember(initialColorHex) {
-        FloatArray(3).also { AndroidColor.colorToHSV(AndroidColor.parseColor(initialColorHex), it) }
+        FloatArray(3).also { AndroidColor.colorToHSV(initialColorHex.toColorInt(), it) }
     }
-    var hue by rememberSaveable(initialColorHex) { mutableStateOf(initialHsv[0]) }
-    var saturation by rememberSaveable(initialColorHex) { mutableStateOf(initialHsv[1]) }
-    var brightness by rememberSaveable(initialColorHex) { mutableStateOf(initialHsv[2]) }
+    var hue by rememberSaveable(initialColorHex) { mutableFloatStateOf(initialHsv[0]) }
+    var saturation by rememberSaveable(initialColorHex) { mutableFloatStateOf(initialHsv[1]) }
+    var brightness by rememberSaveable(initialColorHex) { mutableFloatStateOf(initialHsv[2]) }
     var hexText by rememberSaveable(initialColorHex) { mutableStateOf(initialColorHex) }
     val selectedColor = remember(hue, saturation, brightness) {
         ComposeColor(AndroidColor.HSVToColor(floatArrayOf(hue, saturation, brightness)))
@@ -1728,7 +1761,7 @@ private fun AccentColorPickerDialog(
                             hexText = value
                             normalizedPickerHex(value)?.let { normalized ->
                                 val hsv = FloatArray(3)
-                                AndroidColor.colorToHSV(AndroidColor.parseColor(normalized), hsv)
+                                AndroidColor.colorToHSV(normalized.toColorInt(), hsv)
                                 hue = hsv[0]
                                 saturation = hsv[1]
                                 brightness = hsv[2]

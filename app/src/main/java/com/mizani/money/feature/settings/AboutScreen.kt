@@ -2,8 +2,7 @@ package com.mizani.money.feature.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.mizani.money.BuildConfig
+import com.mizani.money.usesPlayUpdates
 import com.mizani.money.core.legal.LegalDocumentId
 import com.mizani.money.core.model.AppInfo
 import com.mizani.money.data.repo.UpdateCheckResult
@@ -72,11 +72,10 @@ fun AboutScreen(
     var showUpdatePrompt by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val updateRepository = remember { UpdateRepository() }
-    val installedFromPlay = remember(context) { isInstalledFromPlay(context) }
+    val playUpdates = remember(context) { context.usesPlayUpdates() }
 
     fun checkForUpdates() {
-        if (isCheckingForUpdate) return
+        if (playUpdates || isCheckingForUpdate) return
         isCheckingForUpdate = true
         updateMessage = null
         releasePageUrl = null
@@ -85,7 +84,7 @@ fun AboutScreen(
         scope.launch {
             try {
                 when (val result = withContext(Dispatchers.IO) {
-                    updateRepository.checkForUpdate(BuildConfig.VERSION_CODE)
+                    UpdateRepository().checkForUpdate(BuildConfig.VERSION_CODE)
                 }) {
                     UpdateCheckResult.NoReleases -> updateMessage = "No release is available yet."
                     UpdateCheckResult.UpToDate -> updateMessage = "You’re up to date."
@@ -107,9 +106,10 @@ fun AboutScreen(
     }
 
     fun openReleasePage() {
+        if (playUpdates) return
         val url = releasePageUrl ?: return
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         } catch (_: ActivityNotFoundException) {
             updateMessage = "No browser is available to open the release."
         }
@@ -118,7 +118,7 @@ fun AboutScreen(
     fun openPlayListing() {
         val playListingUrl = "https://play.google.com/store/apps/details?id=${context.packageName}"
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(playListingUrl)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, playListingUrl.toUri()))
         } catch (_: ActivityNotFoundException) {
             updateMessage = "No browser is available to open the Play Store listing."
         }
@@ -140,8 +140,8 @@ fun AboutScreen(
             MizaniSectionCard {
                 MizaniInfoRow(
                     icon = Icons.Rounded.Download,
-                    title = if (installedFromPlay) "App updates" else "Check for updates",
-                    modifier = if (installedFromPlay) {
+                    title = if (playUpdates) "App updates" else "Check for updates",
+                    modifier = if (playUpdates) {
                         Modifier.semantics {
                             contentDescription = "Open the Google Play Store listing for Mizani"
                         }
@@ -149,17 +149,17 @@ fun AboutScreen(
                         Modifier
                     },
                     subtitle = when {
-                        installedFromPlay -> "Installed from Google Play · build ${BuildConfig.VERSION_CODE}. Play checks when online and prompts you when an update is ready."
+                        playUpdates -> "Build ${BuildConfig.VERSION_CODE}. Check Google Play for updates."
                         isCheckingForUpdate -> "Checking for a new version…"
                         else -> "Sideloaded build ${BuildConfig.VERSION_CODE}. Play updates require a Play-installed copy; use the official release check below."
                     },
                     onClick = when {
-                        installedFromPlay -> ::openPlayListing
+                        playUpdates -> ::openPlayListing
                         isCheckingForUpdate -> null
                         else -> ::checkForUpdates
                     },
                 )
-                if (updateMessage != null) {
+                if (!playUpdates && updateMessage != null) {
                     MizaniSectionDivider()
                     Row(
                         modifier = Modifier
@@ -272,7 +272,7 @@ fun AboutScreen(
     if (showThirdPartyNotices) {
         ThirdPartyNoticesDialog(onClose = { showThirdPartyNotices = false })
     }
-    if (showUpdatePrompt && availableVersionName != null) {
+    if (!playUpdates && showUpdatePrompt && availableVersionName != null) {
         MizaniAlertDialog(
             onDismissRequest = { showUpdatePrompt = false },
             title = { Text("Update available") },
@@ -292,16 +292,4 @@ fun AboutScreen(
             },
         )
     }
-}
-
-@Suppress("DEPRECATION")
-private fun isInstalledFromPlay(context: android.content.Context): Boolean {
-    val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        runCatching {
-            context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
-        }.getOrNull()
-    } else {
-        context.packageManager.getInstallerPackageName(context.packageName)
-    }
-    return installer == "com.android.vending"
 }

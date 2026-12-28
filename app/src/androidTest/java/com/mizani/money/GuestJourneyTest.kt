@@ -79,13 +79,13 @@ class GuestJourneyTest {
         compose.onNodeWithText("MTN MoMo").assertExists()
         compose.onNodeWithText("Airtel Money").assertExists()
         compose.onNodeWithText("MTN MoMo").performClick()
-        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText("Continue").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText("Add your current balance").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("A person saving money in a savings jar.").assertExists()
         compose.onNodeWithText("MTN MoMo").assertExists()
-        compose.onNodeWithText("Start using Mizani").performClick()
+        compose.onNodeWithText("Start using Mizani").performScrollTo().performClick()
 
         compose.waitUntil(timeoutMillis = 20_000) {
             compose.onAllNodesWithText("Activity").fetchSemanticsNodes().isNotEmpty()

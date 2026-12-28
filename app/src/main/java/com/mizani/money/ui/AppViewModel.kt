@@ -109,6 +109,12 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     private val startupAttempt = MutableStateFlow(0)
     private val unlocked = MutableStateFlow(false)
     private val _walletBalancesVisible = MutableStateFlow(false)
+    private val expenseEntryRequested = MutableStateFlow(false)
+    val openExpense: StateFlow<Boolean> = expenseEntryRequested
+
+    fun requestExpenseEntry() { expenseEntryRequested.value = true }
+    fun consumeExpenseEntry() { expenseEntryRequested.value = false }
+
     private val _pendingImport = MutableStateFlow<ImportedTransactionCandidate?>(null)
     val pendingImport: StateFlow<ImportedTransactionCandidate?> = _pendingImport
     private val _sharedImportReady = MutableStateFlow(false)
@@ -139,6 +145,9 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             AppUiState(loading = true)
         } else {
             val settings = settingsState.settings
+            // Run the initial balance pass on Dispatchers.Default before Compose reads it.
+            // Invalid legacy totals still use the existing repair path.
+            snapshot.walletBalancesOrNull()
             AppUiState(
                 loading = false,
                 settings = settings,
@@ -175,7 +184,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         }
 
         // Keystore access and encrypted Room initialization can be slow on entry-level devices.
-        // Keep both off the main thread so the splash appears promptly and stays animated.
+        // Keep both off the main thread so the splash appears promptly.
         viewModelScope.launch {
             startupAttempt.collectLatest {
                 snapshotFlow.value = null

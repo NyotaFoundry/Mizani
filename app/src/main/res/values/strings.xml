@@ -16,6 +16,30 @@
     <string name="onboarding_currency_info_body">This currency is used for your workspace totals, charts and planning. It is fixed after setup. You can still record money in other currencies when you have a saved reference rate.</string>
     <string name="app_name">Mizani</string>
 
+    <string name="skip_intro">Skip</string>
+    <string name="motion_title">Motion</string>
+    <string name="motion_auto">Auto</string>
+    <string name="motion_full">Full</string>
+    <string name="motion_reduced">Reduced</string>
+    <string name="motion_off">Off</string>
+    <string name="motion_hint">Auto reduces motion on low-memory phones and in Battery Saver. Turning off system animations always takes priority.</string>
+    <string name="entry_saved">Saved on this phone</string>
+    <string name="entry_undo">Undo</string>
+    <string name="entry_undo_error">Could not undo. Check Activity before trying again.</string>
+    <string name="entry_undone">Expense removed</string>
+    <string name="entry_summary">%1$s · %2$s</string>
+    <string name="entry_fee_summary">Fee · %1$s</string>
+    <string name="entry_amount_label">Amount in %1$s</string>
+    <string name="entry_amount_hint">Enter amount</string>
+    <string name="entry_amount_error">Enter a valid amount greater than zero</string>
+    <string name="entry_save_expense">Save expense</string>
+    <string name="entry_save_income">Save income</string>
+    <string name="entry_save_transfer">Transfer money</string>
+    <string name="entry_save_refund">Save refund</string>
+    <string name="entry_save_adjustment">Save adjustment</string>
+    <string name="entry_save_changes">Save changes</string>
+    <string name="entry_saving">Saving…</string>
+
     <!-- Shared action / status copy -->
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
@@ -25,7 +49,6 @@
     <string name="picker_no_matching_options">No matching options</string>
     <string name="country">Country</string>
     <string name="primary_currency">Primary currency</string>
-    <string name="suggestions">Suggestions</string>
 
     <!-- Onboarding -->
     <string name="onboarding_step_of">Step %1$d of %2$d</string>
@@ -62,7 +85,6 @@
     <string name="home_get_started_body">Start with one income or expense. Your balance and Insights update as you record activity.</string>
     <string name="home_loading">Loading your summary…</string>
     <string name="home_quick_add_title">Record activity</string>
-    <string name="home_quick_add_subtitle">Add an expense or income in a few taps.</string>
     <string name="home_quick_add_expense">Add expense</string>
     <string name="home_quick_add_expense_description">Add expense</string>
     <string name="home_quick_add_income">Add income</string>
@@ -97,15 +119,20 @@
 
     <string name="home_momentum_title">Daily momentum</string>
     <string name="home_momentum_subtitle">Track days, not amounts · 10 points per day.</string>
-    <string name="home_momentum_points">%1$d points</string>
+    <plurals name="home_momentum_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
     <string name="home_momentum_days_tracked">days tracked</string>
     <string name="home_momentum_day_streak">day streak</string>
     <string name="home_momentum_today_done">You\'re checked in for today.</string>
     <string name="home_momentum_today_prompt">Log one money activity to track today.</string>
     <string name="home_momentum_record_action">Record today</string>
     <string name="home_momentum_milestone">Milestone: %1$s</string>
-    <string name="home_momentum_next_one">Next milestone: %1$s · 1 day to go</string>
-    <string name="home_momentum_next_many">Next milestone: %1$s · %2$d days to go</string>
+    <plurals name="home_momentum_next">
+        <item quantity="one">Next milestone: %1$s · %2$d day to go</item>
+        <item quantity="other">Next milestone: %1$s · %2$d days to go</item>
+    </plurals>
     <string name="home_momentum_all_milestones">All milestones reached — keep your habit going.</string>
 
     <!-- Insights -->
@@ -152,12 +179,15 @@
 
     <!-- App lock -->
     <string name="lock_error_pin">Incorrect PIN. Try again.</string>
-    <string name="lock_pin_digits">PIN entry, %1$d of %2$d digits entered</string>
+    <plurals name="lock_pin_digits">
+        <item quantity="one">PIN entry, %1$d of %2$d digit entered</item>
+        <item quantity="other">PIN entry, %1$d of %2$d digits entered</item>
+    </plurals>
     <string name="lock_biometric_unavailable">Biometric unlock is not available right now.</string>
 
     <!-- Charts -->
     <string name="chart_spent">Spent</string>
     <string name="chart_no_spending">No spending yet</string>
     <string name="donut_summary_prefix">Spending by category.</string>
-    <string name="donut_slice_summary">%1$s %2$s, %3$d percent</string>
+    <string name="donut_slice_summary">%1$s %2$s, %3$d%%</string>
 </resources>

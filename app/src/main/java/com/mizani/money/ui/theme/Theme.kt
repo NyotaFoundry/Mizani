@@ -1,5 +1,6 @@
 package com.mizani.money.ui.theme
 
+import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -15,6 +16,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import com.mizani.money.core.model.ColorTheme
 import com.mizani.money.core.model.DarkThemeStyle
+import com.mizani.money.core.model.MotionMode
 import com.mizani.money.core.model.ThemeMode
 
 // The default uses the official Mizani brand kit. User-selected palettes change only the primary
@@ -194,7 +196,7 @@ private fun accentTokens(theme: ColorTheme): AccentTokens = when (theme) {
 }
 
 private fun customAccentTokens(hex: String): AccentTokens {
-    val seed = Color(android.graphics.Color.parseColor(hex))
+    val seed = Color(hex.toColorInt())
     val lightPrimary = withHslLightness(seed, 0.40f)
     val darkPrimary = withHslLightness(seed, 0.78f)
     val lightContainer = withHslLightness(seed, 0.94f)
@@ -268,6 +270,7 @@ fun MizaniTheme(
     colorTheme: ColorTheme = ColorTheme.MIZANI,
     customAccentColorHex: String? = null,
     darkThemeStyle: DarkThemeStyle = DarkThemeStyle.DEFAULT,
+    motionMode: MotionMode = MotionMode.AUTO,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -320,7 +323,10 @@ fun MizaniTheme(
             }
         }
     }
-    CompositionLocalProvider(LocalMizaniThemeTokens provides themeTokens) {
+    CompositionLocalProvider(
+        LocalMizaniThemeTokens provides themeTokens,
+        LocalMotion provides rememberMotion(motionMode),
+    ) {
         MaterialTheme(
             colorScheme = colors,
             typography = MizaniTypography,

@@ -26,6 +26,16 @@ The iOS setup currently offers seven featured country packs plus “Other” and
 Android accepts a broader runtime ISO-country currency set, so currency-option parity remains work.
 Foreign-currency transaction entry and several Android financial features are still absent.
 
+## Preview review on Mac
+
+The preview now follows system appearance, uses the same palette in app lock, offers a motion menu in More, focuses new amounts and guards repeated saves. These source changes require the following checks.
+
+1. Run the simulator build in the README and `swift test --package-path iosApp/MizaniCore`. Keep compilation, test output and device observations separate.
+2. With disposable data on an iPhone SE-sized simulator, check light and dark appearance, largest Dynamic Type, VoiceOver tab selection, keyboard dismissal, rotation, and cancellation of new and edited entries.
+3. Save one test expense twice in rapid succession. Confirm exactly one row and one fee. Check successful feedback on hardware. Reopen, edit, delete and restore. Compare totals and exports to Android before any parity claim.
+4. Toggle Reduce Motion and Low Power Mode with Motion set to Auto. Check Full, Reduced and Off, relaunch, and verify press feedback never obscures labels or delays actions.
+5. On physical hardware check app switcher shielding, passcode change, biometric denial, PIN lockout and protected files after cold boot. Test migrations with populated synthetic fixtures. Retain the preview warning and use no real records.
+
 ## Before building the iOS client further
 
 - Use macOS Tahoe 26.2 or later with Xcode 26.4.x for the current Kotlin 2.4.21 line. The project

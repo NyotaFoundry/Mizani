@@ -193,6 +193,7 @@ fun TransactionsScreen(
                 }
             },
         )
+        val motionDuration = com.mizani.money.ui.theme.LocalMotion.current.transitionMillis
         LazyColumn(
             // Keep the guide target on the visible viewport. Individual lazy rows may not be
             // composed yet when a guide step is reached, especially for an empty ledger.
@@ -323,8 +324,15 @@ fun TransactionsScreen(
                         )
                     }
                     item(key = "day-$date") {
+                        val movement = if (motionDuration > 0) {
+                            Modifier.animateItem(
+                                fadeInSpec = androidx.compose.animation.core.tween(motionDuration),
+                                placementSpec = androidx.compose.animation.core.tween(motionDuration),
+                                fadeOutSpec = androidx.compose.animation.core.tween(motionDuration),
+                            )
+                        } else Modifier
                         MizaniCard(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().then(movement),
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                                 horizontal = Spacing.md,

@@ -154,7 +154,7 @@ System sans with tabular figures enabled for money. No custom font is bundled (o
 - **Insights**: the same responsive page pattern as Home — a single 680dp column below 700dp of
   content width, two columns at 700dp and above, capped at 1180dp. The cash-flow hero and export
   action live in the app bar.
-- **More**: a two-column hub at 700dp of content width, single column below it, following the same
+- **More**: a two-column hub at 600dp of content width, single column below it, following the same
   content-width cap.
 - **Settings**: a centered 680dp reading-width column with section accent headers; layout only,
   with no change to behavior or labels. Arriving from a balance-visibility prompt focuses the
@@ -162,8 +162,13 @@ System sans with tabular figures enabled for money. No custom font is bundled (o
 - **Navigation**: five-tab Material bar (Home, Activity, Insights, Bills, More) and a
   prominent Add action on Activity, Insights and More. Home owns its quick actions and never shows
   the global Add FAB; bottom labels stay visible from 300dp and hide only for very large type.
-  Application route changes are immediate so the previous page never shows through during Back or
-  CTA navigation; onboarding keeps its local page animation.
+  Routes keep an opaque background. A 220 ms entrance is interruptible and never gates input.
+  Shared interactive cards and Save use a 120 ms press response at 96% scale with ripple.
+  Auto checks the system animator setting, power saver and low RAM at resume. Full still
+  respects disabled system animations. Reduced and Off skip these decorative transitions.
+- **Expense entry** puts the amount above transaction type. Keep the active wallet and
+  category by Save. Announce success immediately with Undo for a new manual expense.
+  Keep the shortcut free of user data and behind onboarding, legal acceptance and app lock.
 - **Foldable navigation**: in a half-open posture the book sidebar and tabletop dock are
   navigation-only: a compact Mizani header, the five destinations and one privacy line. They do not
   repeat Home's quick actions or the workspace name. Home keeps its "Record activity" card; on

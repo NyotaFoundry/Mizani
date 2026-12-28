@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.mizani.money.core.legal.LegalDocuments
 import com.mizani.money.core.model.ColorTheme
+import com.mizani.money.core.model.MotionMode
 import com.mizani.money.core.model.ThemeMode
 import com.mizani.money.data.repo.SettingsRepository
 import kotlinx.coroutines.flow.first
@@ -31,6 +32,16 @@ class SettingsPersistenceTest {
     @After
     fun tearDown() {
         TestState.reset()
+    }
+
+    @Test
+    fun motionPersistsAndResetsWithTheWorkspace() = runBlocking {
+        val repository = app.container.settingsRepository
+        assertEquals(MotionMode.AUTO, repository.settings.first().motionMode)
+        repository.setMotionMode(MotionMode.OFF)
+        assertEquals(MotionMode.OFF, SettingsRepository(app).settings.first().motionMode)
+        repository.resetAll()
+        assertEquals(MotionMode.AUTO, repository.settings.first().motionMode)
     }
 
     @Test

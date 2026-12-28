@@ -81,14 +81,19 @@ android {
             }
             // R8 code shrinking + resource optimization enabled (AGP 9.3+ DSL).
             // App-specific rules for ML Kit's manifest-discovered component registrars live in
-            // src/release/keepRules/*.keep; retain them when changing scanner dependencies.
+            // src/main/keepRules/*.keep so both optimized distributions keep them.
             optimization {
                 enable = true
             }
             ndk {
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
                 debugSymbolLevel = "FULL"
             }
+        }
+        // Only this separately named APK is intended for non-Play distribution.
+        create("direct") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
         }
     }
 

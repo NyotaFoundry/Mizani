@@ -34,7 +34,7 @@ import com.mizani.money.ui.components.Spacing
 
 /** Cap for the two-column More layout so wide screens never stretch cards. */
 private val MoreContentMaxWidth = 1180.dp
-private val MoreTwoColumnMinWidth = 640.dp
+private val MoreTwoColumnMinWidth = AdaptiveLayout.MEDIUM_WIDTH_DP.dp
 
 @Composable
 fun MoreScreen(

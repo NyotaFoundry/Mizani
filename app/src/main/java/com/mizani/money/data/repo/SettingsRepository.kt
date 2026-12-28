@@ -16,6 +16,7 @@ import com.mizani.money.core.money.Currency
 import com.mizani.money.core.model.ThemeMode
 import com.mizani.money.core.model.ColorTheme
 import com.mizani.money.core.model.DarkThemeStyle
+import com.mizani.money.core.model.MotionMode
 import com.mizani.money.core.legal.LegalDocuments
 import com.mizani.money.core.security.PinDefaults
 import com.mizani.money.core.security.PinHasher
@@ -38,6 +39,7 @@ data class AppSettings(
     val colorTheme: ColorTheme = ColorTheme.MIZANI,
     val customAccentColorHex: String? = null,
     val darkThemeStyle: DarkThemeStyle = DarkThemeStyle.DEFAULT,
+    val motionMode: MotionMode = MotionMode.AUTO,
     val lockEnabled: Boolean = false,
     val biometricEnabled: Boolean = false,
     val hasPin: Boolean = false,
@@ -76,6 +78,7 @@ class SettingsRepository(context: Context) {
         val COLOR_THEME = stringPreferencesKey("color_theme")
         val CUSTOM_ACCENT_COLOR = stringPreferencesKey("custom_accent_color")
         val DARK_THEME_STYLE = stringPreferencesKey("dark_theme_style")
+        val MOTION = stringPreferencesKey("motion_mode")
         val LOCK_ENABLED = booleanPreferencesKey("lock_enabled")
         val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
         val PIN_HASH = stringPreferencesKey("pin_hash")
@@ -113,6 +116,7 @@ class SettingsRepository(context: Context) {
                 }.getOrDefault(ColorTheme.MIZANI),
                 customAccentColorHex = normalizeAccentColorHex(preferences[Keys.CUSTOM_ACCENT_COLOR]),
                 darkThemeStyle = DarkThemeStyle.fromStoredValue(preferences[Keys.DARK_THEME_STYLE]),
+                motionMode = MotionMode.fromStored(preferences[Keys.MOTION]),
                 lockEnabled = preferences[Keys.LOCK_ENABLED] ?: false,
                 biometricEnabled = preferences[Keys.BIOMETRIC_ENABLED] ?: false,
                 hasPin = preferences[Keys.PIN_HASH] != null && preferences[Keys.PIN_SALT] != null,
@@ -176,6 +180,10 @@ class SettingsRepository(context: Context) {
             preferences[Keys.COLOR_THEME] = ColorTheme.MIZANI.name
             preferences.remove(Keys.CUSTOM_ACCENT_COLOR)
         }
+    }
+
+    suspend fun setMotionMode(mode: MotionMode) {
+        context.mizaniSettings.edit { it[Keys.MOTION] = mode.name }
     }
 
     suspend fun setDarkThemeStyle(style: DarkThemeStyle) {

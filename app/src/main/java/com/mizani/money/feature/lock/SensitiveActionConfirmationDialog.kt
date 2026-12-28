@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -65,7 +66,7 @@ fun SensitiveActionConfirmationDialog(
     var biometricMessage by remember { mutableStateOf<String?>(null) }
     var verifying by remember { mutableStateOf(false) }
     var verificationPhase by remember { mutableStateOf("Verifying PIN") }
-    var blockedForMs by remember { mutableStateOf(0L) }
+    var blockedForMs by remember { mutableLongStateOf(0L) }
     var actionCompleted by remember { mutableStateOf(false) }
     var pinAccepted by remember { mutableStateOf(false) }
     val context = LocalContext.current

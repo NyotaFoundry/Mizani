@@ -103,6 +103,7 @@ fun OnboardingScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val motionDuration = com.mizani.money.ui.theme.LocalMotion.current.transitionMillis
     val pack = CountryPacks.byCode(countryCode)
     val currency = Currencies.byCode(currencyCode)
     val currentDocumentsAccepted = hasAcceptedCurrentLegalDocuments || acceptedCurrentDocumentsThisSession
@@ -181,7 +182,11 @@ fun OnboardingScreen(
                     total = if (currentDocumentsAccepted) 2 else 4,
                 )
                 Spacer(Modifier.weight(1f))
-                Spacer(Modifier.size(48.dp))
+                if (activeStep == 0) {
+                    TextButton(onClick = { step = 1 }) { Text(stringResource(R.string.skip_intro)) }
+                } else {
+                    Spacer(Modifier.size(48.dp))
+                }
             }
 
             Spacer(Modifier.height(Spacing.sm))
@@ -198,12 +203,12 @@ fun OnboardingScreen(
                     transitionSpec = {
                         val direction = if (targetState > initialState) 1 else -1
                         (
-                            fadeIn(tween(180)) + slideInHorizontally(
-                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                            fadeIn(tween(motionDuration)) + slideInHorizontally(
+                                animationSpec = tween(motionDuration, easing = FastOutSlowInEasing),
                             ) { width -> direction * width / 5 }
                         ).togetherWith(
-                            fadeOut(tween(180)) + slideOutHorizontally(
-                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                            fadeOut(tween(motionDuration)) + slideOutHorizontally(
+                                animationSpec = tween(motionDuration, easing = FastOutSlowInEasing),
                             ) { width -> -direction * width / 5 },
                         ).using(SizeTransform(clip = true) { _, _ -> tween(0) })
                     },

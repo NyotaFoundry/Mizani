@@ -1,6 +1,5 @@
 import { Component, HostListener, Injector, OnDestroy, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import * as QRCode from 'qrcode';
 import { LocalAiNoteComponent } from '../components/local-ai-note.component';
 import { demoLedgerFile } from '../services/demo-ledger';
 import { SiteFooterComponent, SiteHeaderComponent } from '../components/site-shell.component';
@@ -55,11 +54,11 @@ interface MonthBar {
         <div>
           <p class="overline"><span class="overline-rule" aria-hidden="true"></span> Mizani CSV analysis</p>
           <h1 id="analysis-title">Report workspace</h1>
-          <p class="analysis-lede">Review cash flow, spending categories and changes over time using a transaction export from Mizani.</p>
+          <p class="analysis-lede">Open a CSV or pair your phone. Check where the money went, including fees and refunds.</p>
         </div>
         <aside class="local-seal" aria-label="Report privacy">
           <strong>Processed in this tab</strong>
-          <p>Your CSV stays on this device. Clear the report or close the tab to end the session.</p>
+          <p>Files you select stay here. A QR transfer uses a temporary encrypted relay. Clear the report when you finish.</p>
         </aside>
       </section>
 
@@ -97,7 +96,7 @@ interface MonthBar {
       <section class="import-panel transfer-panel" aria-labelledby="transfer-heading">
         <div class="panel-heading">
           <h2 id="transfer-heading">Connect the Mizani app with a QR code</h2>
-          <p>Start here, then scan the one-time code with Mizani on your Android phone. Your phone PIN is required before the app sends anything.</p>
+          <p>Start here, then scan the one-time code with Mizani on your Android phone. Confirm with your Mizani PIN or enabled biometrics, then approve the transfer in the app.</p>
         </div>
         <div class="transfer-disclosure">
           <strong>What the transfer includes</strong>
@@ -105,22 +104,23 @@ interface MonthBar {
           <p>The phone encrypts the CSV for this browser. The relay temporarily holds ciphertext that it cannot decrypt for up to ten minutes. This tab decrypts and validates the CSV in memory; a successful transfer replaces the report currently open in this tab. No AI provider receives it.</p>
           <p>Only scan a code displayed on the official Mizani website that you opened yourself. Do not scan a code sent by someone else. Keep the code private: someone who sees it can interrupt this temporary transfer but cannot decrypt its data.</p>
         </div>
+        <p id="transfer-prerequisites">To pair, first acknowledge the Website Terms and Privacy Notice above. The CSV file warning applies only to files you open yourself.</p>
         <label class="check-row transfer-consent" for="transfer-acknowledged">
           <input id="transfer-acknowledged" type="checkbox" [checked]="transferAcknowledged()" (change)="onTransferAcknowledgement($event)">
           <span>I want to transfer this minimized transaction data to this website for analysis, where it will be decrypted in this tab.</span>
         </label>
         <div class="file-actions">
-          <button class="button button-dark" type="button" [disabled]="!canStartTransfer()" (click)="startSecureTransfer()">
+          <button class="button button-dark" type="button" aria-describedby="transfer-prerequisites" [disabled]="!canStartTransfer()" (click)="startSecureTransfer()">
             {{ transferBusy() ? 'Waiting for Mizani app…' : 'Create one-time QR code' }}
           </button>
-          @if (transferQrData()) {
+          @if (transferBusy()) {
             <button class="button button-outline" type="button" (click)="cancelSecureTransfer()">Cancel transfer</button>
           }
         </div>
         @if (transferQrData(); as qr) {
           <figure class="transfer-qr">
             <img [src]="qr" width="320" height="320" alt="One-time Mizani transfer code. Scan it only in the Mizani Android app after opening this official website yourself.">
-            <figcaption>Open Settings → Data export &amp; backup in Mizani and choose the secure website transfer. Keep this page open until it finishes.</figcaption>
+            <figcaption>In Mizani, open More → Export or back up data → Send analysis copy to website. Keep this page open until it finishes.</figcaption>
           </figure>
         }
         @if (transferStatus()) { <p class="import-status" role="status" aria-live="polite">{{ transferStatus() }}</p> }
@@ -335,10 +335,12 @@ export class AnalysisPageComponent implements OnDestroy {
     if (kind === 'terms') this.termsAccepted.set(checked);
     if (kind === 'privacy') this.privacyAccepted.set(checked);
     if (kind === 'file') this.fileWarningAccepted.set(checked);
+    if (!checked && kind !== 'file' && this.transferBusy()) this.cancelSecureTransfer();
   }
 
   onTransferAcknowledgement(event: Event): void {
     this.transferAcknowledged.set((event.target as HTMLInputElement).checked);
+    if (!this.transferAcknowledged() && this.transferBusy()) this.cancelSecureTransfer();
   }
 
   async startSecureTransfer(): Promise<void> {
@@ -356,6 +358,9 @@ export class AnalysisPageComponent implements OnDestroy {
     this.transferController = controller;
 
     try {
+      // The lazy browser bundle exposes the CommonJS renderer as its default export.
+      const { default: QRCode } = await import('qrcode');
+      controller.signal.throwIfAborted();
       const keyPair = await createBrowserEcdhKeyPair();
       const webPublicKey = await exportRawPublicKey(keyPair.publicKey);
       const created = await this.relayJson('/api/transfers', {
@@ -374,17 +379,22 @@ export class AnalysisPageComponent implements OnDestroy {
         webPublicKey,
         expiresAt: created['expiresAt'],
       }));
-      this.activeTransfer = { ...payload, privateKey: keyPair.privateKey };
-      this.transferQrData.set(await QRCode.toDataURL(JSON.stringify(payload), {
+      controller.signal.throwIfAborted();
+      const session = { ...payload, privateKey: keyPair.privateKey };
+      this.activeTransfer = session;
+      const qr = await QRCode.toDataURL(JSON.stringify(payload), {
         errorCorrectionLevel: 'M',
         margin: 4,
         width: 320,
         color: { dark: '#102A32', light: '#FFFFFF' },
-      }));
+      });
+      controller.signal.throwIfAborted();
+      this.transferQrData.set(qr);
       this.transferStatus.set('Waiting for the Mizani app to scan this code. It expires in ten minutes.');
 
-      const received = await this.receiveTransfer(this.activeTransfer, controller.signal);
+      const received = await this.receiveTransfer(session, controller.signal);
       try {
+        controller.signal.throwIfAborted();
         this.transferStatus.set('Checking the transaction file in this tab…');
         const csvText = new TextDecoder('utf-8', { fatal: true }).decode(received);
         const file = new File([csvText], 'mizani-transfer.csv', { type: 'text/csv' });
@@ -398,6 +408,7 @@ export class AnalysisPageComponent implements OnDestroy {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'consume', id: payload.id }),
         }, controller.signal);
+        controller.signal.throwIfAborted();
         this.transferStatus.set('Transfer complete. The report is ready and the relay session was deleted.');
         this.transferAcknowledged.set(false);
         this.activeTransfer = null;
@@ -406,20 +417,25 @@ export class AnalysisPageComponent implements OnDestroy {
         received.fill(0);
       }
     } catch (error: unknown) {
-      if (!controller.signal.aborted) {
-        this.transferError.set(error instanceof Error ? error.message : 'The secure transfer could not be completed.');
-      }
+      if (this.transferController !== controller || controller.signal.aborted) return;
+      this.transferStatus.set('');
+      this.transferError.set(error instanceof Error ? error.message : 'The secure transfer could not be completed.');
       this.clearActiveTransfer(true);
     } finally {
-      if (this.transferController === controller) this.transferController = null;
-      this.transferBusy.set(false);
+      // A cancelled request can finish after a new one has already started.
+      if (this.transferController === controller) {
+        this.transferController = null;
+        this.transferBusy.set(false);
+      }
     }
   }
 
   cancelSecureTransfer(): void {
     this.transferController?.abort();
+    this.transferController = null;
+    this.transferBusy.set(false);
     this.clearActiveTransfer(true);
-    this.transferStatus.set('Transfer cancelled. Any relay session is being deleted.');
+    this.transferStatus.set('Transfer cancelled. Any remaining relay data expires within ten minutes.');
     this.transferAcknowledged.set(false);
   }
 
@@ -595,7 +611,7 @@ export class AnalysisPageComponent implements OnDestroy {
     try {
       const candidate = await this.csvService.readFile(file);
       if (sequence !== this.loadSequence || signal?.aborted) return false;
-      if (requireAllRowsValid && candidate.quality.rejectedRows > 0) {
+      if (requireAllRowsValid && (candidate.quality.rejectedRows > 0 || candidate.quality.acceptedRows === 0)) {
         throw new Error('The transferred file contains rows that failed validation. It was not loaded. Start a new transfer and try again.');
       }
       this.ledger.set(candidate);

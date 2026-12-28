@@ -76,6 +76,7 @@ fun MizaniCashFlowBars(
     val incomeArgb = incomeColor.toArgb()
     val expenseArgb = expenseColor.toArgb()
     val gridArgb = gridColor.toArgb()
+    val duration = com.mizani.money.ui.theme.LocalMotion.current.transitionMillis
     val chartState = remember { BarsChartGuard() }
     val dataKey = remember(months, currency) {
         months.joinToString("|") { "${it.label}:${it.incomeMinor}:${it.expenseMinor}" } +
@@ -170,7 +171,7 @@ fun MizaniCashFlowBars(
                     chartState.lastDataKey = dataKey
                     chartState.incomeArgb = incomeArgb
                     chartState.expenseArgb = expenseArgb
-                    chart.animateY(ANIMATION_MS, Easing.EaseOutCubic)
+                    if (duration > 0) chart.animateY(duration, Easing.EaseOutCubic)
                     chart.invalidate()
                 } else if (chartState.incomeArgb != incomeArgb || chartState.expenseArgb != expenseArgb) {
                     chart.data?.dataSets?.forEachIndexed { index, set ->
@@ -252,5 +253,3 @@ private const val BAR_OFFSET = 0.21f
 
 /** Half a group of empty space pinned on each side of the x axis. */
 private const val AXIS_MARGIN = 0.5f
-
-private const val ANIMATION_MS = 700

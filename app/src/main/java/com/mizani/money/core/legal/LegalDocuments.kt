@@ -23,10 +23,10 @@ data class LegalDocument(
  * accept the revised document once before opening their ledger.
  */
 object LegalDocuments {
-    const val EFFECTIVE_DATE = "7 December 2026"
-    const val PRIVACY_EFFECTIVE_DATE = "7 December 2026"
-    const val TERMS_VERSION = "2026-12-07-1"
-    const val PRIVACY_VERSION = "2026-12-07-1"
+    const val EFFECTIVE_DATE = "28 December 2026"
+    const val PRIVACY_EFFECTIVE_DATE = "28 December 2026"
+    const val TERMS_VERSION = "2026-12-28-1"
+    const val PRIVACY_VERSION = "2026-12-28-1"
     const val PRIVACY_CONTACT = "paul.ochieng.dev@gmail.com"
     const val PROVIDER_NAME = "Nyota Foundry"
     const val PROVIDER_ADDRESS = "Kampala, Uganda"
@@ -99,7 +99,7 @@ object LegalDocuments {
                 "If you choose Send to the website for analysis, Mizani creates a temporary CSV containing only " +
                     "transaction dates, types, amounts, currencies, fees and category names. It excludes wallet " +
                     "names, payees, notes, income sources, transaction IDs, provider references, schedules, " +
-                    "investments and backups. The app requires your PIN and a separate confirmation before " +
+                    "investments and backups. Set up an app PIN first. Confirm with your PIN or enabled biometrics, then confirm again before " +
                     "sending. The paired browser decrypts the file in its current tab; the relay stores only " +
                     "ciphertext for up to ten minutes and cannot read it. The browser report is held in memory " +
                     "and can be cleared or closed. This is a one-time transfer, not account sync. See the " +
@@ -180,11 +180,11 @@ object LegalDocuments {
                     "transaction or commitment on your phone.",
                 "Frankfurter says it neither collects nor logs personal data, IP addresses, or request details. Your network " +
                     "provider still handles the connection. Read more at https://frankfurter.dev/.",
-                "If you installed Mizani outside Google Play, you can choose to check for updates. Mizani requests " +
+                "In the separate direct APK, you can choose to check for updates. Mizani requests " +
                     "public release information from GitHub and compares the release version on your device. It " +
                     "does not send your installed version or ledger. GitHub may receive your IP address and request " +
                     "details under its Privacy Statement. You can skip the check.",
-                "When Mizani is installed from Google Play, the Play in-app update service may check the app version, " +
+                "In the Google Play edition, the Play in-app update service may check the app version, " +
                     "installed modules and device metadata to determine whether a Play release is available and how " +
                     "large it is. Google Play controls the download and installation; Mizani does not send ledger " +
                     "entries or financial details for this check. The update prompt is shown while the app is active.",
@@ -197,7 +197,7 @@ object LegalDocuments {
                     "them. The paired browser decrypts and validates the CSV in the current tab. The relay session " +
                     "is deleted after a successful transfer or cancellation and otherwise expires after ten minutes. " +
                     "The hosting and relay providers may process technical request metadata under their own terms. " +
-                    "This transfer happens only after your in-app PIN check and explicit confirmation.",
+                    "Set up an app PIN first. Confirm with your PIN or enabled biometrics, then explicitly approve the transfer.",
                 "When you use Send feedback, the email app you choose may process and retain the message under its " +
                     "own terms. The feedback message includes the text you write and basic Mizani and Android " +
                     "version information; it does not include transaction amounts, balances, wallet names, or " +
@@ -251,7 +251,7 @@ object LegalDocuments {
                     "data from Settings. Deletion does not remove exports or backups already saved elsewhere. " +
                     "Currency-rate requests happen only when you convert a foreign-currency transaction or a " +
                     "commitment target. Update " +
-                    "checks use GitHub for sideloaded builds and Google Play for Play-installed builds. Neither " +
+                    "checks use GitHub for the direct APK and Google Play for the Play edition. Neither " +
                     "sends ledger entries. Optional reminders use local settings and check local records only. Shared or pasted " +
                     "transaction text is processed on this device and is not retained as a message.",
                 "Privacy rights depend on the law that applies where you live. That law may give you rights to " +

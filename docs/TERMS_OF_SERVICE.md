@@ -1,7 +1,7 @@
 # Mizani Terms of Service
 
-**Version:** 2026-12-07-1
-**Effective:** 7 December 2026
+**Version:** 2026-12-28-1
+**Effective:** 28 December 2026
 **Provider:** Nyota Foundry
 **Address:** Kampala, Uganda
 **Contact:** paul.ochieng.dev@gmail.com
@@ -46,7 +46,7 @@ You are responsible for the accuracy and lawful use of information you enter, fo
 
 A CSV export and an Excel workbook are human-readable and are not encrypted. The CSV contains transaction-ledger records; the workbook and encrypted backup also contain manual investment snapshots. Files you save outside Mizani may be copied, backed up, or processed by the destination service under its own terms. The app cannot remove copies outside its private storage. A Mizani backup is encrypted with the passphrase you choose; if you lose that passphrase, the backup cannot be restored.
 
-If you choose **Send to website for analysis**, Mizani creates a temporary CSV containing only transaction dates, types, amounts, currencies, fees and category names. It excludes wallet names, payees, notes, income sources, transaction IDs, provider references, schedules, investments and backups. The app requires your PIN and a separate confirmation before sending. The paired browser decrypts the data in its current tab; the relay stores ciphertext for up to ten minutes and cannot read it. The browser report is held in memory and can be cleared or closed. This is a one-time transfer, not account sync. The website's hosting and relay providers may process technical metadata and may retain backup data beyond the relay expiry; see the website Privacy Notice.
+If you choose **Send to website for analysis**, Mizani creates a temporary CSV containing only transaction dates, types, amounts, currencies, fees and category names. It excludes wallet names, payees, notes, income sources, transaction IDs, provider references, schedules, investments and backups. Set up an app PIN first. Confirm with your PIN or enabled biometrics, then confirm again before sending. The paired browser decrypts the data in its current tab; the relay stores ciphertext for up to ten minutes and cannot read it. The browser report is held in memory and can be cleared or closed. This is a one-time transfer, not account sync. The website's hosting and relay providers may process technical metadata and may retain backup data beyond the relay expiry; see the website Privacy Notice.
 
 Automatic device backup is disabled. Deleting all local data cannot be undone without a backup. Uninstalling Mizani can permanently remove your records. Export a backup first if you want to keep a copy.
 
