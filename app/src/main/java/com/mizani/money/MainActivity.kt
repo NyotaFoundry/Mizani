@@ -83,6 +83,7 @@ class MainActivity : FragmentActivity() {
         AppViewModel.factory((application as MizaniApplication).container)
     }
 
+    private val playUpdates by lazy { usesPlayUpdates() }
     private val appUpdateManager: AppUpdateManager by lazy {
         AppUpdateManagerFactory.create(this)
     }
@@ -152,7 +153,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
-        appUpdateManager.unregisterListener(flexibleUpdateListener)
+        if (playUpdates) appUpdateManager.unregisterListener(flexibleUpdateListener)
         super.onDestroy()
     }
 
@@ -199,11 +200,11 @@ class MainActivity : FragmentActivity() {
     /**
      * Google Play performs availability checks and controls download/install policy. Mizani only
      * starts the Play-owned UI while this Activity is visible; Android does not permit an app to
-     * display a dialog from the background. Sideloaded builds continue to use the manual GitHub
+     * display a dialog from the background. Direct APKs continue to use the manual GitHub
      * release check in About & privacy.
      */
     private fun checkForPlayUpdate() {
-        if (!appReadyForUpdateCheck || playUpdateCheckInFlight || playUpdateRequestedThisProcess) return
+        if (!playUpdates || !appReadyForUpdateCheck || playUpdateCheckInFlight || playUpdateRequestedThisProcess) return
         playUpdateCheckInFlight = true
         appUpdateManager.appUpdateInfo
             .addOnSuccessListener { info ->
@@ -231,13 +232,13 @@ class MainActivity : FragmentActivity() {
                 }
             }
             .addOnFailureListener {
-                // Sideloaded builds and offline devices commonly fail this Play-only query.
-                // The existing manual release check remains available for sideloaded installs.
+                // Offline or Play unavailable. Never fall back to an external release.
                 playUpdateCheckInFlight = false
             }
     }
 
     private fun startPlayUpdate(info: AppUpdateInfo, updateType: Int) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         playUpdateRequestedThisProcess = true
         if (updateType == AppUpdateType.FLEXIBLE) {
             appUpdateManager.registerListener(flexibleUpdateListener)

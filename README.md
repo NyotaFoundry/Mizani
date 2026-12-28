@@ -84,10 +84,10 @@ The ledger and manual investment records are stored locally in a database encryp
 Android Keystore. Mizani has no user account, cloud sync, advertising or analytics SDK. Money check-ins are calculated on-device
 from the local ledger and do not upload financial data or provide investment or debt advice.
 
-Internet access is used when you request a currency rate or check for an app update. Rate requests
-send currency codes only, not transaction amounts or details. Play-installed builds use Google
+Internet access is used for optional website transfers, currency rates and update checks. Rate requests
+send currency codes only, not transaction amounts or details. Play builds use Google
 Play's in-app update flow: Play checks availability and Mizani can prompt while the app is active;
-Google Play controls download and installation. Sideloaded builds use the optional public GitHub
+Google Play controls download and installation. Separately built direct APKs use the optional public GitHub
 release check and do not silently download or install updates.
 
 Encrypted backups are intended for recovery and moving to another device. CSV and Excel exports are
@@ -192,7 +192,9 @@ To measure the distribution build instead of the larger development APK, run:
 .\gradlew.bat :app:assembleRelease
 ```
 
-The output is <code>app/build/outputs/apk/release/app-release-unsigned.apk</code>. Release builds
+Use `:app:bundleRelease` for Play. Only `:app:assembleDirect` produces the separate non-Play APK with a manual GitHub update check. Never submit the direct variant to Play. Both distributions use the same app ID and release optimization rules.
+
+The output of `:app:assembleRelease` is <code>app/build/outputs/apk/release/app-release-unsigned.apk</code>. Release builds
 shrink code and resources and package only ARM native libraries; debug builds also include emulator
 ABIs and development code. The release APK must be signed before Android can install or distribute
 it. For this repository, release signing is configured with the four

@@ -4,6 +4,10 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- Built the direct APK, release bundle and debug app with passing host tests. Installed a 1.14.0 debug build, seeded a synthetic wallet and expense, then upgraded in place. Verified the fee, balance and renewed privacy gate. This was a debug-key upgrade.
+
+- Added a separate direct APK build, Play-only routing for release, a versioned notice and [Console worksheet](PLAY_CHECKLIST.md). Baseline compact UI failures involve scrolling, a clipped guide and landscape width. 1.14.0 debug built from f7c0e3c for upgrade checks.
+
 - Recorded [the baseline audit](AUDIT.md), including APK/AAB sizes, cold starts, frame counts, lint and synthetic device/browser checks. APK alignment and AAB ELF checks passed for all six native libraries.
 
 - Read the project contract, release gates and platform setup. Established a clean branch. Local Angular baseline build and 14 relay tests passed.
