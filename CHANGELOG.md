@@ -6,6 +6,10 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 
 ## [Unreleased]
 
+### Added
+
+- New workspaces include Savings groups, with clearer labels for airtime and school fees. Existing categories keep their names and IDs. (#20)
+
 ### Changed
 
 - Play releases now use Google Play exclusively for updates, even when installer details are missing. Separately distributed direct APKs retain the optional GitHub release check. The revised Privacy Notice asks for renewed acceptance.

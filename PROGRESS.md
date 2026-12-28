@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- Pinned a stable ID for the new savings group expense category. Shared tests and the debug build passed. Draft [#20](https://github.com/NyotaFoundry/Mizani/pull/20) passed Android CI. Its first Apple job never acquired a hosted runner. A new push retries both checks.
+
 - iOS preview has adaptive colors, motion settings, amount focus, double-submit protection and a Mac test matrix. Shared tests passed locally. macOS compilation, device checks and Swift package tests remain separate gates.
 
 - Built the direct APK, release bundle and debug app with passing host tests. Installed a 1.14.0 debug build, seeded a synthetic wallet and expense, then upgraded in place. Verified the fee, balance and renewed privacy gate. This was a debug-key upgrade.
