@@ -124,10 +124,22 @@ by itself. Before enabling the route, configure a dedicated Upstash database, ve
 and authorization-header redaction, configure Vercel WAF rate limits, review provider backup
 retention, and run a complete transfer against an isolated Preview environment.
 
+## Local checks
+
+Run `npm run test:csv`, `npm run test:transfer`, `npm run test:notices` and `npm run build`.
+With Chrome and a locally resolvable Playwright installation, run `node tests/qr-browser.cjs`
+against the compiled output. It intercepts every request and tests keyboard focus, motion,
+QR rendering, consent withdrawal, restart and expiry. No production credentials are required.
+Motion preferences last until reload. The system reduced motion setting always takes priority.
+
 ## Legal pages
 
 - [Website Terms](src/app/pages/terms-page.component.ts) are available at `/terms`.
 - [Website Privacy Notice](src/app/pages/privacy-page.component.ts) is available at `/privacy`.
+
+- Android has separate script-free pages at `/android-privacy.html` and `/android-terms.html`.
+  After reviewing the Android source documents in `../docs`, run `npm run notices:write`
+  from this directory and check in the generated pages. Compare them with the in-app text.
 
 These website notices are separate from the Android app's in-app legal documents. Review Vercel
 privacy and logging/WAF settings, Upstash retention, and applicable legal requirements before

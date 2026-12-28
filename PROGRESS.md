@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- Website production build and rendered notices passed. Chrome covered six paths at five widths, offline files, keyboard focus, reduced motion and mock QR pairing, cancellation and expiry. Fixed a lazy CommonJS renderer failure found in the compiled app. Three CSV and fourteen transfer tests passed.
+
 - 59 device tests in 20 separate classes passed in airplane mode on the isolated 360 dp profile. After lint and legal copy fixes, 8 focused tests and the upgrade check passed again. The offline Gradle build passed with 252 host tests, both minified APKs, unsigned AAB, 0 lint errors and 23 warnings. [macOS CI](https://github.com/NyotaFoundry/Mizani/actions/runs/52340270856) passed on retry.
 
 - Pinned a stable ID for the new savings group expense category. Shared tests and the debug build passed. Draft [#20](https://github.com/NyotaFoundry/Mizani/pull/20) passed Android CI. Its first Apple job never acquired a hosted runner. A new push retries both checks.

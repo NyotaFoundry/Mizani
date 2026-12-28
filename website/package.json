@@ -11,6 +11,9 @@
     "start": "ng serve",
     "build": "ng build && node tools/generate-static-seo.mjs",
     "watch": "ng build --watch --configuration development",
+    "test:csv": "node --experimental-strip-types --test tests/csv.test.mjs",
+    "notices:write": "node tools/android-notices.mjs --write",
+    "test:notices": "node tools/android-notices.mjs",
     "test:transfer": "node --experimental-strip-types --test tests/transfer-*.test.mjs"
   },
   "dependencies": {

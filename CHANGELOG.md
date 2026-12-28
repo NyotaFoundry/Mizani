@@ -19,6 +19,7 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 ### Fixed
 
 - Compact layouts keep guides and actions reachable. Invalid pasted amounts no longer silently change value, and archived choices are skipped. (#20)
+- Website reports reject malformed rows, stop QR transfers when consent is withdrawn and show expiry errors. The site adds dark and reduced motion options, a cash and mobile money example and standalone Android notices. (#20)
 
 ## [1.14.1] - 2026-12-07
 

@@ -11,7 +11,7 @@ import { SiteFooterComponent, SiteHeaderComponent } from '../components/site-she
     <main id="main-content" tabindex="-1" class="legal-page page-width">
       <h1>Website Terms of Use</h1>
       <p class="legal-meta">Version 2026-12-07-1 · Effective 7 December 2026</p>
-      <p class="legal-lede">These terms cover the Mizani promotional website, its local report page, and the optional QR transfer. They do not change the Android app terms or the rights provided by the project's open-source license.</p>
+      <p class="legal-lede">These terms cover the Mizani promotional website, its local report page, and the optional QR transfer. They do not change the <a href="/android-terms.html">Android app terms</a> or the rights provided by the project's open-source license.</p>
 
       <article class="legal-content">
         <section><h2>1. Provider and contact</h2><p>Provider: Nyota Foundry. Address: Kampala, Uganda. Contact: <a href="mailto:paul.ochieng.dev@gmail.com">paul.ochieng.dev&#64;gmail.com</a>.</p></section>

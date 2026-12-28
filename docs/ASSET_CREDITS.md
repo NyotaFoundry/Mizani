@@ -24,9 +24,8 @@ social preview uses the hero photograph, Mizani logo and official Play badge. Im
 scripts load locally; the page makes no third-party image requests at runtime. See the
 [Pexels license](https://www.pexels.com/license/) for the current usage terms.
 
-The landing-page download link uses Google's official English (U.S.) **Get it on Google Play**
-badge from the [Google Play Partner Marketing Hub](https://partnermarketinghub.withgoogle.com/brands/google-play/google-play/lockups-icons-badges/).
-The badge is included as supplied, scaled proportionally, and links directly to Mizani's Play
-listing. The 1200 × 630 social preview combines the Mizani logo, the official badge, a crop of the
+The home page now uses a text link to check availability. The social preview still uses the
+official badge from the [Google Play Partner Marketing Hub](https://partnermarketinghub.withgoogle.com/brands/google-play/google-play/lockups-icons-badges/).
+Verify store availability and badge permission before publishing. The 1200 × 630 social preview combines the Mizani logo, the official badge, a crop of the
 existing lifestyle photograph, and the supplied Android app screenshot. It adds no stock or
 generated images and makes no third-party image requests at runtime.
