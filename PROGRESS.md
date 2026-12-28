@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- iOS preview has adaptive colors, motion settings, amount focus, double-submit protection and a Mac test matrix. Shared tests passed locally. macOS compilation, device checks and Swift package tests remain separate gates.
+
 - Built the direct APK, release bundle and debug app with passing host tests. Installed a 1.14.0 debug build, seeded a synthetic wallet and expense, then upgraded in place. Verified the fee, balance and renewed privacy gate. This was a debug-key upgrade.
 
 - Added a separate direct APK build, Play-only routing for release, a versioned notice and [Console worksheet](PLAY_CHECKLIST.md). Baseline compact UI failures involve scrolling, a clipped guide and landscape width. 1.14.0 debug built from f7c0e3c for upgrade checks.

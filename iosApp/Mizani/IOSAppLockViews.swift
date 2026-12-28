@@ -1,12 +1,7 @@
 import LocalAuthentication
 import SwiftUI
 
-private enum IOSLockColors {
-    static let ink = Color(red: 23.0 / 255.0, green: 53.0 / 255.0, blue: 61.0 / 255.0)
-    static let teal = Color(red: 8.0 / 255.0, green: 127.0 / 255.0, blue: 114.0 / 255.0)
-    static let muted = Color(red: 73.0 / 255.0, green: 101.0 / 255.0, blue: 105.0 / 255.0)
-    static let page = Color(red: 242.0 / 255.0, green: 248.0 / 255.0, blue: 245.0 / 255.0)
-}
+private typealias IOSLockColors = MizaniColors
 
 struct IOSAppLockScreen: View {
     @ObservedObject var model: MizaniFinanceModel
@@ -34,7 +29,7 @@ struct IOSAppLockScreen: View {
                 .multilineTextAlignment(.center)
                 .font(.system(size: 22, weight: .semibold, design: .rounded))
                 .padding(15)
-                .background(.white, in: RoundedRectangle(cornerRadius: 15))
+                .background(MizaniColors.card, in: RoundedRectangle(cornerRadius: 15))
                 .onChange(of: pin) { pin = sixDigitInput($0, limit: model.appLockPinLength) }
                 .accessibilityLabel("Six-digit app PIN")
             Button {
@@ -47,7 +42,7 @@ struct IOSAppLockScreen: View {
             } label: {
                 Text(isWorking ? "Checking…" : "Unlock")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MizaniColors.onTeal)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
                     .background(IOSLockColors.teal, in: Capsule())
@@ -238,7 +233,7 @@ struct IOSAppLockSettingsView: View {
         SecureField(title, text: text)
             .keyboardType(.numberPad)
             .padding(14)
-            .background(.white, in: RoundedRectangle(cornerRadius: 14))
+            .background(MizaniColors.card, in: RoundedRectangle(cornerRadius: 14))
             .onChange(of: text.wrappedValue) { text.wrappedValue = sixDigitInput($0, limit: model.appLockPinLength) }
             .accessibilityLabel(title)
     }
@@ -348,7 +343,7 @@ private struct IOSLockPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(MizaniColors.onTeal)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(IOSLockColors.teal.opacity(configuration.isPressed ? 0.78 : 1), in: Capsule())

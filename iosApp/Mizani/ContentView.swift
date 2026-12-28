@@ -1,6 +1,7 @@
 import MizaniCore
 import MizaniShared
 import SwiftUI
+import UIKit
 
 private enum MizaniTab: String, CaseIterable, Identifiable {
     case home = "Home"
@@ -27,16 +28,6 @@ private enum MizaniComposer: String, Identifiable {
     var id: String { rawValue }
 }
 
-enum MizaniColors {
-    static let ink = Color(red: 23.0 / 255.0, green: 53.0 / 255.0, blue: 61.0 / 255.0)
-    static let teal = Color(red: 8.0 / 255.0, green: 127.0 / 255.0, blue: 114.0 / 255.0)
-    static let muted = Color(red: 73.0 / 255.0, green: 101.0 / 255.0, blue: 105.0 / 255.0)
-    static let page = Color(red: 242.0 / 255.0, green: 248.0 / 255.0, blue: 245.0 / 255.0)
-    static let card = Color.white.opacity(0.9)
-    static let line = Color(red: 222.0 / 255.0, green: 235.0 / 255.0, blue: 230.0 / 255.0)
-    static let gold = Color(red: 232.0 / 255.0, green: 191.0 / 255.0, blue: 106.0 / 255.0)
-}
-
 private struct IOSInsightCategory: Identifiable {
     let id: String
     let name: String
@@ -48,6 +39,7 @@ struct ContentView: View {
     @StateObject private var model = MizaniFinanceModel()
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: MizaniTab = .home
+    @AppStorage("mizaniMotion") private var motion = MizaniMotion.auto
     @State private var composer: MizaniComposer?
     @State private var editingTransaction: IOSTransactionRecord?
     @State private var transactionToDelete: IOSTransactionRecord?
@@ -87,12 +79,7 @@ struct ContentView: View {
                 }
             }
             .background {
-                LinearGradient(
-                    colors: [MizaniColors.page, Color(red: 226.0 / 255.0, green: 244.0 / 255.0, blue: 237.0 / 255.0)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+                MizaniColors.page.ignoresSafeArea()
             }
             .allowsHitTesting(!model.isLockStateLoading && !model.isLocked && model.isStorageAvailable && !isPrivacyShieldVisible)
             .accessibilityHidden(model.isLockStateLoading || model.isLocked || !model.isStorageAvailable || isPrivacyShieldVisible)
@@ -107,7 +94,7 @@ struct ContentView: View {
                 IOSPrivacyShield()
             }
         }
-        .preferredColorScheme(.light)
+        .tint(MizaniColors.teal)
         .task {
             await model.bootstrap()
             if !model.isLocked && model.isStorageAvailable {
@@ -533,7 +520,7 @@ struct ContentView: View {
                 Circle().fill(MizaniColors.teal)
                 Text("M")
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MizaniColors.onTeal)
                     .offset(y: -1)
                 Circle().fill(MizaniColors.gold).frame(width: 6, height: 6).offset(y: -8)
             }
@@ -572,7 +559,7 @@ struct ContentView: View {
                     .font(.system(size: 31, weight: .bold, design: .rounded))
                     .foregroundStyle(MizaniColors.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("A private place to organize the financial details you choose to record.")
+                Text("Record cash, mobile money and bank activity here. Use test amounts only.")
                     .font(.system(size: 16))
                     .foregroundStyle(MizaniColors.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -932,6 +919,14 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
 
+            Picker("Motion", selection: $motion) {
+                ForEach(MizaniMotion.allCases, id: \.self) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityHint("Auto respects Reduce Motion and saves power on low battery or low memory.")
+
             actionButton(
                 title: model.appLockEnabled ? "App lock settings" : "Set up app lock",
                 symbol: model.appLockEnabled ? "lock.fill" : "lock.open"
@@ -973,7 +968,7 @@ struct ContentView: View {
             Button(action: action) {
                 Text(buttonTitle)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MizaniColors.onTeal)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
                     .background(MizaniColors.teal, in: Capsule())
@@ -988,14 +983,15 @@ struct ContentView: View {
     private func actionButton(title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(MizaniColors.teal)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(MizaniColors.card, in: Capsule())
-                .overlay { Capsule().stroke(MizaniColors.line, lineWidth: 1) }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(MizaniColors.card, in: RoundedRectangle(cornerRadius: 12))
+                .overlay { RoundedRectangle(cornerRadius: 12).stroke(MizaniColors.line, lineWidth: 1) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MizaniActionStyle())
     }
 
     private func sectionHeading(_ title: String, trailing: String) -> some View {
@@ -1051,10 +1047,10 @@ struct ContentView: View {
                 } label: {
                     VStack(spacing: 5) {
                         Image(systemName: tab.symbol).font(.system(size: 17, weight: .semibold))
-                        Text(tab.rawValue).font(.system(size: 10, weight: .semibold))
+                        Text(tab.rawValue).font(.caption2.weight(.semibold))
                     }
                     .foregroundStyle(selectedTab == tab ? MizaniColors.teal : MizaniColors.muted)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -1603,7 +1599,7 @@ private struct IOSFirstRunView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(MizaniColors.teal, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MizaniColors.onTeal)
             }
             .buttonStyle(.plain)
             .disabled(!hasAcknowledgedPreviewLimits)
@@ -1697,7 +1693,7 @@ private struct IOSFirstRunView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(MizaniColors.teal, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MizaniColors.onTeal)
             }
             .buttonStyle(.plain)
             .disabled(model.isSaving || walletName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selectedCurrency == nil)
@@ -1709,6 +1705,7 @@ private struct IOSFirstRunView: View {
 private struct TransactionEntrySheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var typeName: String
+    @FocusState private var amountFocused: Bool
     @State private var amount = ""
     @State private var fee = "0"
     @State private var walletId: String
@@ -1854,6 +1851,7 @@ private struct TransactionEntrySheet: View {
                     }
                     TextField(amountLabel, text: $amount)
                         .keyboardType(.decimalPad)
+                        .focused($amountFocused)
                         .accessibilityLabel(amountLabel)
                     if typeName == "EXPENSE" || typeName == "TRANSFER" || typeName == "REFUND" {
                         TextField("Fee (\(currencyCode))", text: $fee)
@@ -1902,6 +1900,7 @@ private struct TransactionEntrySheet: View {
             }
             .navigationTitle(sheetTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear { amountFocused = existingTransaction == nil }
             .onChange(of: typeName) { newType in
                 if newType != "INCOME" { incomeSourceId = "" }
                 if newType == "EXPENSE" || newType == "INCOME" || newType == "REFUND" {
@@ -1933,8 +1932,9 @@ private struct TransactionEntrySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(saveTitle) {
+                        guard !isSaving else { return }
+                        isSaving = true
                         Task {
-                            isSaving = true
                             if await onSave(
                                 existingTransaction,
                                 typeName,
@@ -1948,6 +1948,7 @@ private struct TransactionEntrySheet: View {
                                 adjustmentNegative,
                                 note
                             ) {
+                                UINotificationFeedbackGenerator().notificationOccurred(.success)
                                 dismiss()
                             }
                             isSaving = false

@@ -9,6 +9,7 @@ The first recorded version is `1.1.0`; earlier history for the `v1.0.0` tag has 
 ### Changed
 
 - Play releases now use Google Play exclusively for updates, even when installer details are missing. Separately distributed direct APKs retain the optional GitHub release check. The revised Privacy Notice asks for renewed acceptance.
+- The iOS preview follows system appearance and adds motion controls, faster amount entry and a repeat-save guard. It remains for test data only.
 
 ## [1.14.1] - 2026-12-07
 
