@@ -1,8 +1,36 @@
-# Mizani review at f424c3f
+# Mizani review and verification
 
 Initial source 1.14.1 (1014001). Windows, installed API 36.1 emulator in an isolated profile, airplane mode, 360 × 760 dp, 4 KB pages. The user's running profile was excluded. Production stays on hold.
 
-## Priorities
+## Result on review/play-readiness
+
+**Hold Play submission.** See [owner checks](PLAY_CHECKLIST.md), [draft PR #20](https://github.com/NyotaFoundry/Mizani/pull/20), [design](DESIGN.md) and [launch material](docs/launch/README.md). Both decisions are missing. There is no evidence that the identified defects caused either rejection.
+
+| Check | Initial | Review build |
+| --- | ---: | ---: |
+| Shared and Android host tests | 60 + 189 | 60 + 192 passed, none skipped |
+| Release lint errors / warnings / hints | 0 / 39 / 8 | 0 / 23 / 8 |
+| Debug APK, bytes | 35,148,941 | 35,860,398 |
+| Unsigned optimized APK, bytes | 7,216,831 | 7,234,627 |
+| Unsigned bundle, bytes | 10,733,486 | 10,787,602 |
+| Initial site JS and CSS, estimated transfer | 86.02 kB | 87.14 kB |
+
+Repeated the Gradle command below with `:app:assembleDirect --max-workers=4`. Successful. No release credentials used. Three intermediate Compose lint errors were corrected with LocalResources. Remaining warnings cover ABI support, dependency versions, modifiers, plural candidates, a label, attributes and Kotlin extensions. Build tooling warned about Compose trace mappings in the Google licenses UI.
+
+- Installed the debug and instrumentation APKs with `adb -s <disposable> install -r <apk>`. Ran `adb -s <disposable> shell am instrument -w -e class com.mizani.money.<Class> com.mizani.money.test/androidx.test.runner.AndroidJUnitRunner` separately for all 20 checked-in classes. All 59 tests passed. This included offline guest entry and Undo, typed and shared input, wallets, lock, reminders, migration, old encrypted backup restore, current backup and CSV round trip, navigation and compact layouts. Reran GuestJourneyTest, QuickExpenseTest and SettingsPersistenceTest after the final legal and lint changes. Eight passed.
+- A temporary local fixture installed 1.14.0 from f7c0e3c and wrote fictional UGX 50,000 cash, a 4,200 payment and a 100 fee. Installing the new debug APK in place preserved the record, fee and 45,700 balance, with updated legal acceptance required. No migration or backup format change. Fixture and screenshot helpers were excluded from the PR.
+- Signed a separate QA copy of the minified Play APK with the local debug key. Checked `apksigner verify`, `aapt2 dump permissions`, `aapt2 dump badging`, `zipalign -c -P 16 -v 4`, `llvm-readelf -lW` per AAB library and `jarsigner -verify` on the unsigned AAB. All six native libraries including SQLCipher had 0x4000 segment alignment. Archive alignment passed. This emulator uses 4 KB pages and ARM translation.
+- Also installed the optimized build over a seeded QA copy. Renewed consent, opened Export and backup without a crash, and confirmed that About offered Google Play updates when sideloaded. The expense shortcut reopened on a blank amount with Old cash, UGX 45,700 and Transport. The release navigation sample reported 38 slow frames of 50 on the loaded emulator. Treat that as a device performance follow-up.
+- Initial post-change cold starts on the resumed host took 3,458 / 2,797 / 2,066 ms. After reboot, three more starts on the test build took 1,909 / 2,253 / 2,017 ms. Reinstalling the baseline under similar load gave 3,027 / 1,908 / 2,071 ms. Different synthetic fixtures and host contention limit comparison. The old splash animated continuously (242/532 janky frames on rerun). The static splash drew just one frame per five-second sample, each marked slow. This does not establish an improvement in interaction smoothness. The app could still be on its splash well after first draw. Measure time to usable Home, actual missed deadlines and input responsiveness on low-end ARM hardware before release.
+- From `website/`, ran `npm.cmd run notices:write`, `npm.cmd run test:notices`, `npm.cmd run test:csv` (3), `npm.cmd run test:transfer` (14), `npm.cmd run build` and `node tests/qr-browser.cjs`. All passed. QR remains a lazy CommonJS dependency with build warnings. The browser test caught a renderer import error and passed after the fix. A synthetic intercepted origin verified QR rendering, revocation, restart and expiry. No production transfer.
+- Chrome repeated the six-page matrix, including standalone Android notices, keyboard navigation, local sample, offline CSV, malformed input and wrong-origin rejection. No runtime errors or horizontal overflow observed. Four Angular routes also passed a 360 px dark appearance check with 200 ms latency and 130 kB/s throughput. Play URLs were checked for the correct application ID. Public listing availability remains unverified.
+- [macOS CI](https://github.com/NyotaFoundry/Mizani/actions/runs/52340270856) passed shared iOS simulator tests, Swift package compilation and the SwiftUI simulator build at 6697438. No later Swift or shared changes in this review. Use [the Mac checklist](docs/IOS_APP_STORE_READINESS.md) for live behavior.
+
+## Remaining coverage
+
+No independent child agent was available. The local comparison page is `build/review/comparison.html`. QA images cover representative Android views and website routes. They exclude OS keyboard, iOS and some dialogs. Large type, TalkBack, VoiceOver, native biometric prompts, full rotation and interruption coverage, actual carrier variants, Play delivery, live QR scanning, provider retention, physical 16 KB execution and production keys remain open. Existing long screens and hard-coded copy need further work. No blanket all-screen or approval claim.
+
+## Baseline priorities
 
 | Rank | Finding | Evidence and next check |
 | --- | --- | --- |

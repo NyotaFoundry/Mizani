@@ -4,13 +4,17 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- The optimized QA APK reopened the upgraded wallet, Export, About and amount-first shortcut. About offered Play updates. Verified the local gallery links and four slow-connection, dark mobile routes. Performance on the translating emulator remains inconclusive. See [audit and commands](AUDIT.md).
+
+- Drafted the [Play copy, feature graphic and market research](docs/launch/README.md) and [30-day outreach calendar](docs/launch/outreach.md). Title and short description have 27 and 74 characters. Verified the RGB PNG dimensions. No invitations or public launch were sent.
+
 - Website production build and rendered notices passed. Chrome covered six paths at five widths, offline files, keyboard focus, reduced motion and mock QR pairing, cancellation and expiry. Fixed a lazy CommonJS renderer failure found in the compiled app. Three CSV and fourteen transfer tests passed.
 
 - 59 device tests in 20 separate classes passed in airplane mode on the isolated 360 dp profile. After lint and legal copy fixes, 8 focused tests and the upgrade check passed again. The offline Gradle build passed with 252 host tests, both minified APKs, unsigned AAB, 0 lint errors and 23 warnings. [macOS CI](https://github.com/NyotaFoundry/Mizani/actions/runs/52340270856) passed on retry.
 
 - Pinned a stable ID for the new savings group expense category. Shared tests and the debug build passed. Draft [#20](https://github.com/NyotaFoundry/Mizani/pull/20) passed Android CI. Its first Apple job never acquired a hosted runner. A new push retries both checks.
 
-- iOS preview has adaptive colors, motion settings, amount focus, double-submit protection and a Mac test matrix. Shared tests passed locally. macOS compilation, device checks and Swift package tests remain separate gates.
+- iOS preview has adaptive colors, motion settings, amount focus, double-submit protection and a Mac test matrix. Shared tests passed locally. The retry compiled the preview and Swift package. Interactive Mac checks and Swift package unit tests remain separate gates.
 
 - Built the direct APK, release bundle and debug app with passing host tests. Installed a 1.14.0 debug build, seeded a synthetic wallet and expense, then upgraded in place. Verified the fee, balance and renewed privacy gate. This was a debug-key upgrade.
 
@@ -23,12 +27,13 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Next
 
-- Capture baseline, rank findings, test changes in small commits. Use [the release checklist](docs/PLAY_STORE_RELEASE_CHECKLIST.md) alongside fresh evidence.
+- Follow [the owner worksheet](PLAY_CHECKLIST.md) and [the release checklist](docs/PLAY_STORE_RELEASE_CHECKLIST.md). Check both decisions privately, verify the Android privacy page after approved publication and run physical-device and signed-upgrade gates before submission.
+- Recheck GitHub Actions for the current head. Validate the iOS preview on a Mac and use fictional records. Continue accessibility, localization and carrier coverage from [design notes](DESIGN.md) and [ideas](IDEAS.md).
 
 ## Blocked or unknown
 
 - The two decisions, account details, test record, launch countries, design screenshots and redacted carrier examples were absent. Never put private evidence here. No rejection cause inferred.
-- No child-agent interface in this session. Parallel checks are local. Apple builds require macOS or CI.
+- No child-agent interface was available. QA was performed directly, including concurrent independent checks. A separate tester still needs to confirm the release on physical hardware.
 
 ## Decisions
 
