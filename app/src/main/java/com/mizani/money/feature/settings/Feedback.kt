@@ -1,7 +1,7 @@
 package com.mizani.money.feature.settings
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -101,7 +101,7 @@ object FeedbackComposer {
         // Keep the data URI at the mailto scheme so email clients consume the standard extras.
         // Some clients accept the recipient from mailto:address but silently drop EXTRA_SUBJECT
         // and EXTRA_TEXT when the address is also embedded in the URI.
-        data = Uri.parse("mailto:")
+        data = "mailto:".toUri()
         putExtra(Intent.EXTRA_EMAIL, arrayOf(OFFICIAL_EMAIL))
         putExtra(Intent.EXTRA_SUBJECT, subject(topic))
         putExtra(Intent.EXTRA_TEXT, body(topic, message, appVersion, androidVersion))

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -12,7 +13,9 @@
         </intent>
     </queries>
 
+    <!-- API 33+ reads the predictive Back opt-in. Earlier versions use AndroidX Back. -->
     <application
+        tools:targetApi="33"
         android:name=".MizaniApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -32,7 +35,6 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:launchMode="singleTop"
             android:resizeableActivity="true"
             android:theme="@style/Theme.Mizani"

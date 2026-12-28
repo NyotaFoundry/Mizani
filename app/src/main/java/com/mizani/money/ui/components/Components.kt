@@ -157,7 +157,7 @@ fun MizaniTopBar(
 
 @Composable
 fun MizaniCard(
-    modifier: Modifier = Modifier.fillMaxWidth(),
+    modifier: Modifier = Modifier,
     // Default card surface follows the selected scheme: white in light mode and layered
     // charcoal in dark mode, so cards remain distinct from the page background.
     containerColor: Color = MaterialTheme.colorScheme.surface,
@@ -177,7 +177,7 @@ fun MizaniCard(
         )
     } else Modifier
     Card(
-        modifier = modifier.then(clickModifier),
+        modifier = modifier.fillMaxWidth().then(clickModifier),
         colors = colors,
         shape = shape,
         border = BorderStroke(1.dp, mizaniSurfaceBorderColor()),

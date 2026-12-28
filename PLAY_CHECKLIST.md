@@ -1,12 +1,13 @@
 # Decision record for Google Play
 
-**Hold submission.** No rejection text, account history or testing evidence was supplied. Do not mark either rejection resolved until the owner matches its exact reason and affected version to a repeatable check. Keep the correspondence and tester identities outside this public repository.
+**Hold submission.** Complete the additional closed testing required in Console. Keep correspondence, account details, participants and evidence private. Automated checks and emulator runs count as engineering verification only. Recheck every outstanding decision before reapplying.
 
 ## In this branch
 
 - Android ID `com.mizani.money`, 1.14.1, 1014001, minimum API 24, target 37. The [target API policy](https://support.google.com/googleplay/android-developer/answer/11926878) requires at least 36 for new phone submissions and updates. No version or production signing change.
 - Use only `:app:bundleRelease`. About and startup route release updates through Play even without installer information. No APK installer, external donation button or premium unlock found. The separately built `:app:assembleDirect` is for off-Play distribution only. Keep the repository's optional Patreon link outside the app and listing. See [update rules](https://support.google.com/googleplay/android-developer/answer/9888379) and [payments](https://support.google.com/googleplay/android-developer/answer/9858738).
 - Checked the merged APK. Biometric/fingerprint unlock, internet and optional notifications are present. WorkManager contributes network state, wake, boot and foreground service permissions. A signature-only internal receiver permission is present. No exact alarm, SMS, call log, contacts, location, broad files, camera or package installation permission. Code Scanner runs via Play services. Verify the scanner can be unavailable and users can still export a file.
+- Verify x86-64 alongside arm64-v8a and armeabi-v7a. Check Play-delivered splits on each applicable device family. The emulator can now use native libraries without ARM translation.
 - Edge-to-edge is enabled and platform Back callbacks are opted in. Instrumentation covers route returns. Verify interactive predictive Back cancellation, IME, system bars and gesture navigation on hardware. See [Android page sizes](https://developer.android.com/guide/practices/page-sizes). ZIP and ELF checks do not test an actual 16 KB device.
 - Android privacy and terms now explain PIN setup, enabled biometrics and separate transfer approval. Existing users must renew acceptance. Website notice and terms apply separately.
 
@@ -20,10 +21,11 @@
 6. In [App content](https://support.google.com/googleplay/android-developer/answer/9859455) complete IARC rating, actual age groups, no ads if the final dependencies still agree, and app access. Fresh install needs no credentials. Reviewers can read the documents, agree, select a country and a cash wallet, skip the opening amount, record a synthetic expense and check Activity offline. Optional exports require creating and confirming their own six-digit PIN. Test notification refusal and the full path first.
 7. Confirm version code exceeds all tracks, upload key lineage, Play App Signing, dependency disclosures, [recent policy changes](https://support.google.com/googleplay/android-developer/answer/18100766) and pre-launch results. Test the Play-delivered splits, a signed upgrade, restore, low-memory and 16 KB hardware and Play updates. Follow the [full release and rollback gates](docs/PLAY_STORE_RELEASE_CHECKLIST.md). No upload, rollout or approval is implied.
 
-## If production access requires more testing
+## Closed testing before reapplying
 
 [Google's requirement](https://support.google.com/googleplay/android-developer/answer/14151465) for new personal accounts created after 13 November 2023 is at least 12 testers continuously opted in for at least 14 days. Check the live dashboard and any additional instructions in the decisions. A calendar alone proves neither eligibility nor engagement.
 
+- Follow the additional testing window in the account decision. Use a fresh 14-day observation log. Verify the dates, eligible cohort and continuous opt-ins in Console before applying. Collect real observations, including difficulties and follow-up results. Never infer engagement from installation counts.
 - Recruit 16–20 volunteers on varied Android versions, network conditions and screen sizes. Start the count when enough have opted in. Retain a continuous cohort. Keep a private log with anonymous tester codes, builds, dates, device classes, attempted tasks, outcomes and retests.
 - Days 1–3 cover install, consent, offline first expense, fee and undo. Days 4–7 cover a weekly budget, pasted synthetic confirmation twice, refund, transfer and reminders denied. Days 8–11 cover PIN, encrypted backup and restore to a disposable profile. Days 12–14+ cover updates, large type, unresolved reports and retests. Keep testing if the dashboard or defects require it.
 - Ask what someone expected, what happened and how to reproduce it. No paid ratings, manufactured activity, real messages or requested five-star reviews.

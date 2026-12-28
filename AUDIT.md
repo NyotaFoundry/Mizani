@@ -2,9 +2,17 @@
 
 Initial source 1.14.1 (1014001). Windows, installed API 36.1 emulator in an isolated profile, airplane mode, 360 × 760 dp, 4 KB pages. The user's running profile was excluded. Production stays on hold.
 
-## Result on review/play-readiness
+## Android lint and performance follow-up
 
-**Hold Play submission.** See [owner checks](PLAY_CHECKLIST.md), [draft PR #20](https://github.com/NyotaFoundry/Mizani/pull/20), [design](DESIGN.md) and [launch material](docs/launch/README.md). Both decisions are missing. There is no evidence that the identified defects caused either rejection.
+- `.\gradlew.bat --offline --console=plain --continue :shared:testAndroidHostTest :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintRelease --max-workers=4` passed with 60 shared and 193 Android tests. Release lint reported no issues, down from 23 warnings and eight hints. No lint baseline or disabled rule was added. The application retains its API 33 predictive Back opt-in and the launcher shortcut uses an API 25 resource.
+- Release and direct now package x86-64 in addition to ARM64 and 32-bit ARM. Verify each native library and account for the extra architecture when comparing universal APK sizes. The AndroidX catalog matches the cached versions used by the build.
+- Each immutable ledger snapshot computes balances once on a background dispatcher for analytics and screens. A new host test checks that editing and deleting a payment do not reuse previous balances. No change to the calculation, database, security or backup format.
+- For a repeatable comparison, preserve the synthetic ledger and device profile. Record three `am start -W -S` first draws. Poll the UI hierarchy for Home and More each time and record that elapsed time separately. Reset `dumpsys gfxinfo com.mizani.money`, then tap More, Activity, Insights, Bills, Home, More and Home at 1.4-second intervals. Record janky frames, total frames and missed vsyncs. UI polling includes automation latency. The old optimized APK ran translated ARM code. An emulator comparison cannot predict a physical ARM device's speed.
+- The [PR verification summary](https://github.com/NyotaFoundry/Mizani/pull/20) records the current device and optimized build checks. The figures below describe the earlier ARM-only artifact.
+
+## Initial review through 626e725
+
+**Hold Play submission.** See [owner checks](PLAY_CHECKLIST.md), [draft PR #20](https://github.com/NyotaFoundry/Mizani/pull/20), [design](DESIGN.md) and [launch material](docs/launch/README.md). Closed testing and production eligibility require separate evidence. Keep any decision letters outside this public repository.
 
 | Check | Initial | Review build |
 | --- | ---: | ---: |

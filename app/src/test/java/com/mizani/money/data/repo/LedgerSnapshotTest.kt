@@ -3,9 +3,25 @@ package com.mizani.money.data.repo
 import com.mizani.money.core.model.TransactionType
 import com.mizani.money.data.local.TransactionEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class LedgerSnapshotTest {
+
+    @Test
+    fun balancesAreSharedOnlyWithinOneSnapshot() {
+        val expense = transaction("expense", TransactionType.EXPENSE, 1_000).copy(feeMinor = 100)
+        val original = LedgerSnapshot(transactions = listOf(expense))
+        val balances = original.walletBalances()
+        assertSame(balances, original.walletBalancesOrNull())
+        assertSame(balances, original.walletBalances())
+
+        val edited = original.copy(transactions = listOf(expense.copy(amountMinor = 2_000)))
+        assertEquals(-2_100L, edited.walletBalancesOrNull()?.get("wallet"))
+        val deleted = edited.copy(transactions = listOf(expense.copy(deletedAt = 10L)))
+        assertEquals(emptyMap<String, Long>(), deleted.walletBalances())
+        assertEquals(-1_100L, original.walletBalances()["wallet"])
+    }
 
     @Test
     fun netExpenseValuesExcludeRefundsForCommitmentChoices() {

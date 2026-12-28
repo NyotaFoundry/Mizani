@@ -2,7 +2,7 @@ package com.mizani.money.feature.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -109,7 +109,7 @@ fun AboutScreen(
         if (playUpdates) return
         val url = releasePageUrl ?: return
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         } catch (_: ActivityNotFoundException) {
             updateMessage = "No browser is available to open the release."
         }
@@ -118,7 +118,7 @@ fun AboutScreen(
     fun openPlayListing() {
         val playListingUrl = "https://play.google.com/store/apps/details?id=${context.packageName}"
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(playListingUrl)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, playListingUrl.toUri()))
         } catch (_: ActivityNotFoundException) {
             updateMessage = "No browser is available to open the Play Store listing."
         }

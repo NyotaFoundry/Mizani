@@ -145,6 +145,9 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             AppUiState(loading = true)
         } else {
             val settings = settingsState.settings
+            // Run the initial balance pass on Dispatchers.Default before Compose reads it.
+            // Invalid legacy totals still use the existing repair path.
+            snapshot.walletBalancesOrNull()
             AppUiState(
                 loading = false,
                 settings = settings,

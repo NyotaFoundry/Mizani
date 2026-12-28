@@ -119,15 +119,20 @@
 
     <string name="home_momentum_title">Daily momentum</string>
     <string name="home_momentum_subtitle">Track days, not amounts · 10 points per day.</string>
-    <string name="home_momentum_points">%1$d points</string>
+    <plurals name="home_momentum_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
     <string name="home_momentum_days_tracked">days tracked</string>
     <string name="home_momentum_day_streak">day streak</string>
     <string name="home_momentum_today_done">You\'re checked in for today.</string>
     <string name="home_momentum_today_prompt">Log one money activity to track today.</string>
     <string name="home_momentum_record_action">Record today</string>
     <string name="home_momentum_milestone">Milestone: %1$s</string>
-    <string name="home_momentum_next_one">Next milestone: %1$s · 1 day to go</string>
-    <string name="home_momentum_next_many">Next milestone: %1$s · %2$d days to go</string>
+    <plurals name="home_momentum_next">
+        <item quantity="one">Next milestone: %1$s · %2$d day to go</item>
+        <item quantity="other">Next milestone: %1$s · %2$d days to go</item>
+    </plurals>
     <string name="home_momentum_all_milestones">All milestones reached — keep your habit going.</string>
 
     <!-- Insights -->
@@ -174,12 +179,15 @@
 
     <!-- App lock -->
     <string name="lock_error_pin">Incorrect PIN. Try again.</string>
-    <string name="lock_pin_digits">PIN entry, %1$d of %2$d digits entered</string>
+    <plurals name="lock_pin_digits">
+        <item quantity="one">PIN entry, %1$d of %2$d digit entered</item>
+        <item quantity="other">PIN entry, %1$d of %2$d digits entered</item>
+    </plurals>
     <string name="lock_biometric_unavailable">Biometric unlock is not available right now.</string>
 
     <!-- Charts -->
     <string name="chart_spent">Spent</string>
     <string name="chart_no_spending">No spending yet</string>
     <string name="donut_summary_prefix">Spending by category.</string>
-    <string name="donut_slice_summary">%1$s %2$s, %3$d percent</string>
+    <string name="donut_slice_summary">%1$s %2$s, %3$d%%</string>
 </resources>

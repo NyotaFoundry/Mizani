@@ -1,12 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-    <shortcut
-        android:shortcutId="add_expense"
-        android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/home_quick_add_expense">
-        <intent
-            android:action="com.mizani.money.ADD_EXPENSE"
-            android:targetPackage="com.mizani.money"
-            android:targetClass="com.mizani.money.MainActivity" />
-    </shortcut>
-</shortcuts>
+<!-- Launcher shortcuts are available from API 25. API 24 has no shortcut actions. -->
+<shortcuts />

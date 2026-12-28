@@ -1,5 +1,6 @@
 package com.mizani.money.ui.theme
 
+import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -195,7 +196,7 @@ private fun accentTokens(theme: ColorTheme): AccentTokens = when (theme) {
 }
 
 private fun customAccentTokens(hex: String): AccentTokens {
-    val seed = Color(android.graphics.Color.parseColor(hex))
+    val seed = Color(hex.toColorInt())
     val lightPrimary = withHslLightness(seed, 0.40f)
     val darkPrimary = withHslLightness(seed, 0.78f)
     val lightContainer = withHslLightness(seed, 0.94f)

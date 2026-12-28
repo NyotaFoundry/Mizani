@@ -23,7 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Backspace
+import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +36,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -75,7 +78,7 @@ fun LockScreen(vm: AppViewModel, biometricEnabled: Boolean) {
     var biometricMessage by remember { mutableStateOf<String?>(null) }
     // While > 0 the keypad stays disabled, so verification cannot be invoked
     // again during the backoff; the message is static (no countdown).
-    var blockedForMs by remember { mutableStateOf(0L) }
+    var blockedForMs by remember { mutableLongStateOf(0L) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val activity = context as? FragmentActivity
@@ -291,7 +294,7 @@ private fun PinRecoveryNote(modifier: Modifier = Modifier) {
 @Composable
 fun PinDots(entered: Int, length: Int = PinDefaults.LENGTH) {
     // Dots are read as progress ("3 of 6 digits entered"), never digit by digit.
-    val progressLabel = stringResource(R.string.lock_pin_digits, entered, length)
+    val progressLabel = pluralStringResource(R.plurals.lock_pin_digits, length, entered, length)
     Row(
         modifier = Modifier.semantics { contentDescription = progressLabel },
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -345,7 +348,7 @@ fun PinKeypad(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                Icons.Rounded.Backspace,
+                                Icons.AutoMirrored.Rounded.Backspace,
                                 contentDescription = "Delete last digit",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -378,7 +381,7 @@ fun PinSetupDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var stage by remember { mutableStateOf(0) }
+    var stage by remember { mutableIntStateOf(0) }
     var first by remember { mutableStateOf("") }
     var current by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }

@@ -4,6 +4,8 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Done
 
+- Cleared the 23 Android release lint warnings and eight hints. Host tests passed (253) including per-snapshot balance reuse. AndroidX versions are aligned, x86-64 is included and both ARM variants remain. Repeated site build, notice, CSV, relay and browser checks passed. See [PR #20](https://github.com/NyotaFoundry/Mizani/pull/20) for the full device and release verification update.
+
 - Anonymous Play checks returned 404. Added enrollment guidance and an immediate browser sample path, then verified mobile focus, navigation, QR behavior and the production build in Chrome. The listing still requires owner verification. Android CI passed at 5de6c53.
 
 - The optimized QA APK reopened the upgraded wallet, Export, About and amount-first shortcut. About offered Play updates. Verified the local gallery links and four slow-connection, dark mobile routes. Performance on the translating emulator remains inconclusive. See [audit and commands](AUDIT.md).
@@ -34,7 +36,7 @@ Branch `review/play-readiness` starts at `f424c3f`. **Hold production.**
 
 ## Blocked or unknown
 
-- The two decisions, account details, test record, launch countries, design screenshots and redacted carrier examples were absent. Never put private evidence here. No rejection cause inferred.
+- Closed testing remains a production gate. Check the other decision and verify live account and cohort details privately. Launch countries, design screenshots and redacted carrier examples remain unconfirmed.
 - No child-agent interface was available. QA was performed directly, including concurrent independent checks. A separate tester still needs to confirm the release on physical hardware.
 
 ## Decisions

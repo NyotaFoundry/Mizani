@@ -48,6 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -149,7 +150,7 @@ fun AddTransactionScreen(
                 ?.sourceCurrencyCode ?: importCandidate?.currencyCode ?: currency.code,
         )
     }
-    var rateRefreshToken by remember(existing?.id) { mutableStateOf(0) }
+    var rateRefreshToken by remember(existing?.id) { mutableIntStateOf(0) }
     var exchangeRate by remember(existing?.id) {
         mutableStateOf(
             existing?.let { transaction ->
@@ -172,8 +173,8 @@ fun AddTransactionScreen(
             val hasForeignAmount = (it.type == TransactionType.EXPENSE || it.type == TransactionType.INCOME) &&
                 it.sourceAmountMinor != null && it.sourceCurrencyCode != null
             MoneyFormat.toInput(
-                kotlin.math.abs(if (hasForeignAmount) it.sourceAmountMinor!! else it.amountMinor),
-                Currencies.byCode(if (hasForeignAmount) it.sourceCurrencyCode!! else currency.code),
+                kotlin.math.abs(if (hasForeignAmount) it.sourceAmountMinor else it.amountMinor),
+                Currencies.byCode(if (hasForeignAmount) it.sourceCurrencyCode else currency.code),
             )
         } ?: importCandidate?.let { MoneyFormat.toInput(it.amountMinor, Currencies.byCode(it.currencyCode)) }.orEmpty())
     }
@@ -181,7 +182,7 @@ fun AddTransactionScreen(
         mutableStateOf(existing?.let {
             val hasForeignAmount = (it.type == TransactionType.EXPENSE || it.type == TransactionType.INCOME) &&
                 it.sourceAmountMinor != null && it.sourceCurrencyCode != null
-            val sourceCurrency = Currencies.byCode(if (hasForeignAmount) it.sourceCurrencyCode!! else currency.code)
+            val sourceCurrency = Currencies.byCode(if (hasForeignAmount) it.sourceCurrencyCode else currency.code)
             val sourceFee = if (hasForeignAmount) it.sourceFeeMinor ?: 0L else it.feeMinor
             if (sourceFee > 0) MoneyFormat.toInput(sourceFee, sourceCurrency) else ""
         } ?: importCandidate?.takeIf { it.feeMinor > 0L }
